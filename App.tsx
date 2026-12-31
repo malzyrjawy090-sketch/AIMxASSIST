@@ -122,7 +122,7 @@ export default function App() {
   const toggleAutoDetect = useCallback(async () => {
     if (!overlayActive) {
       Alert.alert('شغّل واجهة التصويب أولاً',
-        'Turn on the واجهة التصويب before enabling auto-detect.');
+        'شغّل واجهة التصويب أولاً قبل تفعيل كشف القطع.');
       return;
     }
     try {
@@ -141,7 +141,7 @@ export default function App() {
   const toggleالتسديد التلقائي = useCallback(async () => {
     if (!overlayActive || !autoDetect) {
       Alert.alert('متطلبات غير مكتملة',
-        'Start the Overlay and enable Auto-Detect first, then turn on التسديد التلقائي.');
+        'شغّل واجهة التصويب وكشف القطع أولاً، ثم فعّل التسديد التلقائي.');
       return;
     }
     if (!accessibilityReady && !autoPlay) {
@@ -161,13 +161,13 @@ export default function App() {
       setالتسديد التلقائيState(next);
       if (next) {
         Alert.alert(
-          'التسديد التلقائي Enabled',
+          'تم تفعيل التسديد التلقائي',
           'انتقل إلى لعبة الكيرم. سيحاول التطبيق التسديد عند اكتشاف لوحة ثابتة، ولن يطلق أثناء وجودك في هذه الشاشة.',
           [{text: 'حسناً'}]);
       }
     } catch (e: any) {
       if (e.code === 'ERR_NO_ACCESSIBILITY') {
-        Alert.alert('Accessibility غير جاهز',
+        Alert.alert('إمكانية الوصول غير جاهزة',
           'فعّل خدمة القيادة من إعدادات إمكانية الوصول أولاً.',
           [{text: 'فتح الإعدادات', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
       } else {
@@ -271,9 +271,8 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>التسديد التلقائي</Text>
           <Text style={styles.cardSub}>
-            Automatically swipes the striker. Fires ONLY when the carrom board
-            is stable — never while you are on this screen.
-            Requires Overlay + Auto-Detect + Accessibility.
+            يحرك قرص الضرب تلقائياً عند ثبات لوحة الكيرم فقط.
+            يتطلب تشغيل واجهة التصويب وكشف القطع وإذن إمكانية الوصول.
           </Text>
 
           {!accessibilityReady && (
@@ -376,8 +375,8 @@ export default function App() {
             <Text style={[styles.valueLabel, {color: '#D4AF37'}]}>{detectThreshold}</Text>
           </View>
           <Text style={styles.cardSub}>
-            Lower = detects more circles (more false positives).
-            Raise to 35–45 to reduce ghost circles.
+            القيمة الأقل تكشف دوائر أكثر وقد تزيد الأخطاء.
+            ارفعها إلى 35–45 لتقليل الدوائر الوهمية.
           </Text>
           <Slider style={styles.slider}
             minimumValue={12} maximumValue={50} step={1}
@@ -390,17 +389,16 @@ export default function App() {
         <View style={styles.card}>
           <Text style={styles.cardTitle}>طريقة الاستخدام</Text>
           <Text style={styles.howToStep}>1. امنح إذن الظهور فوق التطبيقات</Text>
-          <Text style={styles.howToStep}>2. Turn on the واجهة التصويب</Text>
+          <Text style={styles.howToStep}>2. شغّل واجهة التصويب</Text>
           <Text style={styles.howToStep}>3. فعّل كشف القطع وامنح إذن تسجيل الشاشة</Text>
           <Text style={styles.howToStep}>4. افتح لعبة الكيرم وستظهر المسارات تلقائياً</Text>
           <Text style={styles.howToStep}>5. المسار الذهبي هو الأفضل، ثم بقية المسارات حسب الترتيب</Text>
-          <Text style={styles.howToStep}>6. For التسديد التلقائي: enable "القيادة" in Android</Text>
-          <Text style={styles.howToStep}>   Accessibility Settings, flip إطلاق تلقائي ON, then</Text>
-          <Text style={styles.howToStep}>   لعبة الكيرم ليعمل التسديد عند استقرار اللوحة</Text>
+          <Text style={styles.howToStep}>6. للتسديد التلقائي: فعّل خدمة «القيادة» في إعدادات</Text>
+          <Text style={styles.howToStep}>   إمكانية الوصول، ثم شغّل خيار إطلاق تلقائي، وبعدها</Text>
+          <Text style={styles.howToStep}>   افتح لعبة الكيرم ليعمل التسديد عند استقرار اللوحة</Text>
           <Text style={styles.howToTip}>
-            التسديد التلقائي waits for a stable board before firing — it will never
-            activate while you are on this app. Use "نفّذ أفضل ضربة الآن"
-            for a single manual trigger anytime.
+            ينتظر التسديد التلقائي ثبات اللوحة قبل التنفيذ، ولا يعمل أثناء وجودك في هذه الشاشة.
+            استخدم «نفّذ أفضل ضربة الآن» لتنفيذ ضربة واحدة يدوياً.
           </Text>
         </View>
 
@@ -444,11 +442,11 @@ const styles = StyleSheet.create({
     backgroundColor: '#111111', borderRadius: 14, padding: 16,
     marginBottom: 14, borderWidth: 1, borderColor: '#3A2D08',
   },
-  cardTitle:     {color: '#FFFFFF', fontSize: 16, fontWeight: '700', marginBottom: 4},
+  cardTitle:     {color: '#FFD700', fontSize: 16, fontWeight: '700', marginBottom: 4},
   cardSub:       {color: '#B89B45', fontSize: 12, marginBottom: 8},
-  row:           {flexمباشرion: 'row', alignItems: 'center', justifyContent: 'space-between'},
-  rowSpread:     {flexمباشرion: 'row', justifyContent: 'space-between', alignItems: 'center'},
-  shotGrid:      {flexمباشرion: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8},
+  row:           {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
+  rowSpread:     {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
+  shotGrid:      {flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8},
   shotBtn:       {
     width: '47%', backgroundColor: '#1A1A1A', borderRadius: 10, padding: 12,
     borderWidth: 1.5, borderColor: '#5A4710', alignItems: 'flex-start',
@@ -457,25 +455,25 @@ const styles = StyleSheet.create({
   shotLabel:      {color: '#AAA', fontSize: 14, fontWeight: '700'},
   shotLabelActive:{color: '#FFD700'},
   shotDesc:       {color: '#A58B42', fontSize: 10, marginTop: 3},
-  legend:         {flexمباشرion: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12},
-  legendItem:     {flexمباشرion: 'row', alignItems: 'center'},
+  legend:         {flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12},
+  legendItem:     {flexDirection: 'row', alignItems: 'center'},
   legendSwatch:   {width: 12, height: 4, borderRadius: 2, marginRight: 6},
-  legendLabel:    {color: '#AAA', fontSize: 11},
+  legendLabel:    {color: '#B89B45', fontSize: 11},
   slider:         {width: '100%', height: 36},
   sliderEndLabel: {color: '#A58B42', fontSize: 11},
   valueLabel:     {color: '#FFD700', fontSize: 16, fontWeight: '700'},
   shootNowBtn:    {
     marginTop: 12, paddingVertical: 12, borderRadius: 10,
-    backgroundColor: '#0A2A10', alignItems: 'center',
+    backgroundColor: '#151000', alignItems: 'center',
     borderWidth: 1.5, borderColor: '#D4AF37',
   },
   shootNowText:   {color: '#D4AF37', fontSize: 15, fontWeight: '700'},
   btnDisabled:    {opacity: 0.35},
-  howToStep:      {color: '#CCCCEE', fontSize: 13, marginBottom: 5, paddingLeft: 4},
+  howToStep:      {color: '#D4AF37', fontSize: 13, marginBottom: 5, paddingLeft: 4},
   howToTip:       {
     color: '#FFD700', fontSize: 12, marginTop: 8,
     backgroundColor: '#22220A', padding: 10, borderRadius: 8,
   },
   footer:         {alignItems: 'center', marginTop: 10},
-  footerText:     {color: '#444466', fontSize: 11},
+  footerText:     {color: '#8C742E', fontSize: 11},
 });
