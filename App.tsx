@@ -1,5 +1,5 @@
 /**
- * AIMxASSIST — v8.1
+ * القيادة — v8.1
  * Main React Native UI
  *
  * v8.1 changes:
@@ -42,10 +42,10 @@ const SHOT_MODES: {mode: ShotMode; label: string; desc: string}[] = [
 
 const LINE_LEGEND = [
   {color: '#FFD700', label: '#1 Best (Gold)'},
-  {color: '#00E5FF', label: '#2 (Cyan)'},
+  {color: '#D4AF37', label: '#2 (Cyan)'},
   {color: '#FF8A00', label: '#3 (Orange)'},
   {color: '#D946EF', label: '#4 (Purple)'},
-  {color: '#22C55E', label: '#5 (Green)'},
+  {color: '#D4AF37', label: '#5 (Green)'},
 ];
 
 export default function App() {
@@ -147,7 +147,7 @@ export default function App() {
     if (!accessibilityReady && !autoPlay) {
       Alert.alert(
         'Accessibility Required',
-        'Enable "AIMxASSIST" in Android Accessibility Settings so the app can ' +
+        'Enable "القيادة" in Android Accessibility Settings so the app can ' +
         'swipe the striker automatically.',
         [
           {text: 'Open Accessibility', onPress: () => OverlayModule.requestAccessibilityPermission()},
@@ -168,7 +168,7 @@ export default function App() {
     } catch (e: any) {
       if (e.code === 'ERR_NO_ACCESSIBILITY') {
         Alert.alert('Accessibility Not Ready',
-          'Enable "AIMxASSIST" in Accessibility Settings first.',
+          'Enable "القيادة" in Accessibility Settings first.',
           [{text: 'Open Settings', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
       } else {
         Alert.alert('Error', e.message || 'Could not toggle autoplay');
@@ -183,7 +183,7 @@ export default function App() {
     }
     if (!accessibilityReady) {
       Alert.alert('Accessibility Not Ready',
-        'Enable "AIMxASSIST" in Accessibility Settings first.',
+        'Enable "القيادة" in Accessibility Settings first.',
         [{text: 'Open Settings', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
       return;
     }
@@ -216,11 +216,11 @@ export default function App() {
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#0D0D1A" />
+      <StatusBar barStyle="light-content" backgroundColor="#050505" />
 
       <View style={styles.header}>
-        <Text style={styles.logo}>AIMxASSIST</Text>
-        <Text style={styles.subtitle}>Auto-Detect Carrom Aim Assist • v8.1</Text>
+        <Text style={styles.logo}>القيادة</Text>
+        <Text style={styles.subtitle}>مساعد تصويب الكيرم • v8.1</Text>
       </View>
 
       <ScrollView style={styles.scroll}
@@ -262,7 +262,7 @@ export default function App() {
               </Text>
             </View>
             <Switch value={autoDetect} onValueChange={toggleAutoDetect}
-              trackColor={{false: '#333', true: '#00E5FF'}}
+              trackColor={{false: '#333', true: '#D4AF37'}}
               thumbColor={autoDetect ? '#FFF' : '#888'} />
           </View>
         </View>
@@ -280,7 +280,7 @@ export default function App() {
             <TouchableOpacity style={styles.permBanner}
               onPress={() => OverlayModule.requestAccessibilityPermission()}>
               <Text style={styles.permBannerText}>
-                "AIMxASSIST" not enabled in Accessibility Settings
+                "القيادة" not enabled in Accessibility Settings
               </Text>
               <Text style={styles.permBannerCta}>Tap to open Settings →</Text>
             </TouchableOpacity>
@@ -296,7 +296,7 @@ export default function App() {
               </Text>
             </View>
             <Switch value={autoPlay} onValueChange={toggleAutoPlay}
-              trackColor={{false: '#333', true: '#22C55E'}}
+              trackColor={{false: '#333', true: '#D4AF37'}}
               thumbColor={autoPlay ? '#FFF' : '#888'} />
           </View>
 
@@ -307,8 +307,8 @@ export default function App() {
           <Slider style={styles.slider}
             minimumValue={0.5} maximumValue={5.0} step={0.1}
             value={autoPlayDelay} onValueChange={handleAutoPlayDelayChange}
-            minimumTrackTintColor="#22C55E" maximumTrackTintColor="#333"
-            thumbTintColor="#22C55E" />
+            minimumTrackTintColor="#D4AF37" maximumTrackTintColor="#333"
+            thumbTintColor="#D4AF37" />
           <View style={styles.rowSpread}>
             <Text style={styles.sliderEndLabel}>Fast (0.5 s)</Text>
             <Text style={styles.sliderEndLabel}>Slow (5 s)</Text>
@@ -347,8 +347,8 @@ export default function App() {
               <LegendDot key={item.label} color={item.color} label={item.label} />
             ))}
             <LegendDot color="#FFFFFF" label="Striker path" />
-            <LegendDot color="#00E5FF" label="Wall bounce" />
-            <LegendDot color="#22C55E" label="Coin → pocket" />
+            <LegendDot color="#D4AF37" label="Wall bounce" />
+            <LegendDot color="#D4AF37" label="Coin → pocket" />
           </View>
         </View>
 
@@ -373,7 +373,7 @@ export default function App() {
         <View style={styles.card}>
           <View style={styles.rowSpread}>
             <Text style={styles.cardTitle}>Detection Sensitivity</Text>
-            <Text style={[styles.valueLabel, {color: '#00E5FF'}]}>{detectThreshold}</Text>
+            <Text style={[styles.valueLabel, {color: '#D4AF37'}]}>{detectThreshold}</Text>
           </View>
           <Text style={styles.cardSub}>
             Lower = detects more circles (more false positives).
@@ -382,8 +382,8 @@ export default function App() {
           <Slider style={styles.slider}
             minimumValue={12} maximumValue={50} step={1}
             value={detectThreshold} onValueChange={handleThresholdChange}
-            minimumTrackTintColor="#00E5FF" maximumTrackTintColor="#333"
-            thumbTintColor="#00E5FF" />
+            minimumTrackTintColor="#D4AF37" maximumTrackTintColor="#333"
+            thumbTintColor="#D4AF37" />
         </View>
 
         {/* How To Use */}
@@ -394,7 +394,7 @@ export default function App() {
           <Text style={styles.howToStep}>3. Enable Auto-Detect (one-time screen capture permission)</Text>
           <Text style={styles.howToStep}>4. Open Carrom Pool — lines appear automatically</Text>
           <Text style={styles.howToStep}>5. Gold line = best shot. Cyan = 2nd best, etc.</Text>
-          <Text style={styles.howToStep}>6. For AutoPlay: enable "AIMxASSIST" in Android</Text>
+          <Text style={styles.howToStep}>6. For AutoPlay: enable "القيادة" in Android</Text>
           <Text style={styles.howToStep}>   Accessibility Settings, flip Auto Shoot ON, then</Text>
           <Text style={styles.howToStep}>   switch to your carrom game — it fires by itself</Text>
           <Text style={styles.howToTip}>
@@ -406,7 +406,7 @@ export default function App() {
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            AIMxASSIST v8.1 • Ghost-Ball AI • Stable AutoPlay • Android 7+
+            القيادة v8.1 • Ghost-Ball AI • Stable AutoPlay • Android 7+
           </Text>
         </View>
       </ScrollView>
@@ -424,14 +424,14 @@ function LegendDot({color, label}: {color: string; label: string}) {
 }
 
 const styles = StyleSheet.create({
-  root:          {flex: 1, backgroundColor: '#0D0D1A'},
+  root:          {flex: 1, backgroundColor: '#050505'},
   header:        {
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 44,
     paddingBottom: 16, paddingHorizontal: 20,
-    backgroundColor: '#13132A', borderBottomWidth: 1, borderBottomColor: '#222244',
+    backgroundColor: '#101010', borderBottomWidth: 1, borderBottomColor: '#3A2D08',
   },
   logo:          {color: '#FFD700', fontSize: 26, fontWeight: '900', letterSpacing: 1},
-  subtitle:      {color: '#8888BB', fontSize: 12, marginTop: 2},
+  subtitle:      {color: '#B89B45', fontSize: 12, marginTop: 2},
   scroll:        {flex: 1},
   scrollContent: {padding: 16, paddingBottom: 40},
   permBanner:    {
@@ -441,35 +441,35 @@ const styles = StyleSheet.create({
   permBannerText: {color: '#FFC', fontSize: 13},
   permBannerCta:  {color: '#FFD700', fontSize: 13, fontWeight: '700', marginTop: 4},
   card:           {
-    backgroundColor: '#16162E', borderRadius: 14, padding: 16,
-    marginBottom: 14, borderWidth: 1, borderColor: '#222244',
+    backgroundColor: '#111111', borderRadius: 14, padding: 16,
+    marginBottom: 14, borderWidth: 1, borderColor: '#3A2D08',
   },
   cardTitle:     {color: '#FFFFFF', fontSize: 16, fontWeight: '700', marginBottom: 4},
-  cardSub:       {color: '#8888BB', fontSize: 12, marginBottom: 8},
+  cardSub:       {color: '#B89B45', fontSize: 12, marginBottom: 8},
   row:           {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   rowSpread:     {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
   shotGrid:      {flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8},
   shotBtn:       {
-    width: '47%', backgroundColor: '#1E1E3A', borderRadius: 10, padding: 12,
-    borderWidth: 1.5, borderColor: '#333355', alignItems: 'flex-start',
+    width: '47%', backgroundColor: '#1A1A1A', borderRadius: 10, padding: 12,
+    borderWidth: 1.5, borderColor: '#5A4710', alignItems: 'flex-start',
   },
-  shotBtnActive:  {borderColor: '#FFD700', backgroundColor: '#26260A'},
+  shotBtnActive:  {borderColor: '#FFD700', backgroundColor: '#241B00'},
   shotLabel:      {color: '#AAA', fontSize: 14, fontWeight: '700'},
   shotLabelActive:{color: '#FFD700'},
-  shotDesc:       {color: '#666688', fontSize: 10, marginTop: 3},
+  shotDesc:       {color: '#A58B42', fontSize: 10, marginTop: 3},
   legend:         {flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12},
   legendItem:     {flexDirection: 'row', alignItems: 'center'},
   legendSwatch:   {width: 12, height: 4, borderRadius: 2, marginRight: 6},
   legendLabel:    {color: '#AAA', fontSize: 11},
   slider:         {width: '100%', height: 36},
-  sliderEndLabel: {color: '#666688', fontSize: 11},
+  sliderEndLabel: {color: '#A58B42', fontSize: 11},
   valueLabel:     {color: '#FFD700', fontSize: 16, fontWeight: '700'},
   shootNowBtn:    {
     marginTop: 12, paddingVertical: 12, borderRadius: 10,
     backgroundColor: '#0A2A10', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#22C55E',
+    borderWidth: 1.5, borderColor: '#D4AF37',
   },
-  shootNowText:   {color: '#22C55E', fontSize: 15, fontWeight: '700'},
+  shootNowText:   {color: '#D4AF37', fontSize: 15, fontWeight: '700'},
   btnDisabled:    {opacity: 0.35},
   howToStep:      {color: '#CCCCEE', fontSize: 13, marginBottom: 5, paddingLeft: 4},
   howToTip:       {
