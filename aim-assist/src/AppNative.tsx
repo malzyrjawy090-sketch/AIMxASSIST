@@ -1,5 +1,5 @@
 /**
- * AppNative.tsx — React Native shell for AIMxASSIST v8.4
+ * AppNative.tsx — واجهة تطبيق القيادة
  * Bridges OverlayModule (Java) to the React Native UI.
  * On web (Vite preview) we export the web App component instead.
  */
@@ -21,9 +21,9 @@ const { OverlayModule } = NativeModules as {
     isAutoDetectActive: () => Promise<boolean>;
     setSensitivity: (v: number) => void;
     setDetectionThreshold: (v: number) => void;
-    setAutoPlay: (enabled: boolean) => Promise<boolean>;
-    isAutoPlayEnabled: () => Promise<boolean>;
-    setAutoPlayDelay: (ms: number) => void;
+    setالتشغيل التلقائي: (enabled: boolean) => Promise<boolean>;
+    isالتشغيل التلقائيEnabled: () => Promise<boolean>;
+    setالتشغيل التلقائيDelay: (ms: number) => void;
     shootNow: () => Promise<boolean>;
     isAccessibilityReady: () => Promise<boolean>;
     requestAccessibilityPermission: () => void;
@@ -33,20 +33,20 @@ const { OverlayModule } = NativeModules as {
 
 const isAndroid = Platform.OS === 'android';
 const GOLD = '#FFD700';
-const CYAN = '#00E5FF';
-const GREEN = '#22C55E';
-const BG = '#0D0D1A';
-const CARD = '#16162E';
-const BORDER = '#222244';
+const CYAN = '#D4AF37';
+const GREEN = '#C9A227';
+const BG = '#050505';
+const CARD = '#101010';
+const BORDER = '#6B5315';
 
 export default function AppNative() {
   const [overlayActive, setOverlayActive] = useState(false);
   const [autoDetect, setAutoDetect] = useState(false);
-  const [autoPlay, setAutoPlay] = useState(false);
+  const [autoPlay, setالتشغيل التلقائي] = useState(false);
   const [accessibilityReady, setAccessibilityReady] = useState(false);
   const [sensitivity, setSensitivity] = useState(1.0);
   const [detectThreshold, setDetectThreshold] = useState(36);
-  const [autoPlayDelay, setAutoPlayDelay] = useState(1800);
+  const [autoPlayDelay, setالتشغيل التلقائيDelay] = useState(1800);
   const [canOverlay, setCanOverlay] = useState(false);
 
   const poll = useCallback(async () => {
@@ -55,11 +55,11 @@ export default function AppNative() {
       const [overlay, acc, ap] = await Promise.all([
         OverlayModule.canDrawOverlays(),
         OverlayModule.isAccessibilityReady(),
-        OverlayModule.isAutoPlayEnabled(),
+        OverlayModule.isالتشغيل التلقائيEnabled(),
       ]);
       setCanOverlay(overlay);
       setAccessibilityReady(acc);
-      setAutoPlay(ap);
+      setالتشغيل التلقائي(ap);
     } catch (_) {}
   }, []);
 
@@ -75,7 +75,7 @@ export default function AppNative() {
     if (overlayActive) {
       await OverlayModule.stopOverlay();
       await OverlayModule.stopScreenCapture();
-      setOverlayActive(false); setAutoDetect(false); setAutoPlay(false);
+      setOverlayActive(false); setAutoDetect(false); setالتشغيل التلقائي(false);
     } else {
       await OverlayModule.startOverlay();
       setOverlayActive(true);
@@ -86,33 +86,33 @@ export default function AppNative() {
     if (!overlayActive) return;
     if (autoDetect) {
       await OverlayModule.stopScreenCapture();
-      setAutoDetect(false); setAutoPlay(false);
+      setAutoDetect(false); setالتشغيل التلقائي(false);
     } else {
       await OverlayModule.requestScreenCapture();
       setAutoDetect(true);
     }
   }
 
-  async function toggleAutoPlay() {
+  async function toggleالتشغيل التلقائي() {
     if (!overlayActive || !autoDetect) return;
     if (!accessibilityReady) {
-      Alert.alert('Accessibility Required',
+      Alert.alert('يلزم تفعيل إمكانية الوصول',
         'Enable "AIMxASSIST" in Settings → Accessibility → Installed Services, then return here.',
-        [{ text: 'Open Settings', onPress: () => OverlayModule.requestAccessibilityPermission() },
-         { text: 'Cancel' }]);
+        [{ text: 'فتح الإعدادات', onPress: () => OverlayModule.requestAccessibilityPermission() },
+         { text: 'إلغاء' }]);
       return;
     }
     try {
       const next = !autoPlay;
-      await OverlayModule.setAutoPlay(next);
-      setAutoPlay(next);
-    } catch (e: any) { Alert.alert('AutoPlay Error', e.message); }
+      await OverlayModule.setالتشغيل التلقائي(next);
+      setالتشغيل التلقائي(next);
+    } catch (e: any) { Alert.alert('التشغيل التلقائي Error', e.message); }
   }
 
   async function shootNow() {
     if (!overlayActive || !autoDetect) return;
     try { await OverlayModule.shootNow(); }
-    catch (e: any) { Alert.alert('Shoot Error', e.message); }
+    catch (e: any) { Alert.alert('خطأ أثناء التسديد', e.message); }
   }
 
   function onSensitivity(v: number) {
@@ -124,98 +124,98 @@ export default function AppNative() {
     if (isAndroid && OverlayModule) OverlayModule.setDetectionThreshold(v);
   }
   function onDelay(v: number) {
-    setAutoPlayDelay(v);
-    if (isAndroid && OverlayModule) OverlayModule.setAutoPlayDelay(v);
+    setالتشغيل التلقائيDelay(v);
+    if (isAndroid && OverlayModule) OverlayModule.setالتشغيل التلقائيDelay(v);
   }
 
   return (
     <View style={styles.root}>
       <StatusBar barStyle="light-content" backgroundColor={BG} />
       <View style={styles.header}>
-        <Text style={styles.title}>AIMxASSIST</Text>
-        <Text style={styles.subtitle}>Auto-Detect Carrom Aim Assist • v8.4</Text>
+        <Text style={styles.title}>القيادة</Text>
+        <Text style={styles.subtitle}>مساعد الكيرم الذكي • القيادة</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
         <Card>
-          <Row label="Aim Overlay"
-            sub={overlayActive ? 'Running — aim lines visible over game' : 'Start to draw aim lines over Carrom Pool'}
+          <Row label="نافذة المساعدة العائمة"
+            sub={overlayActive ? 'يعمل — خطوط التصويب ظاهرة فوق اللعبة' : 'ابدأ لإظهار خطوط التصويب فوق لعبة الكيرم'}
             value={overlayActive} tint={GOLD} onToggle={toggleOverlay} />
           <Spacer />
-          <Row label="Auto-Detect (CV)"
-            sub={autoDetect ? 'Reading screen — coins & pocket detected' : 'Pure-Java detector (one-time screen permission)'}
+          <Row label="التحليل التلقائي"
+            sub={autoDetect ? 'يحلل الشاشة — اكتشاف القطع والجيوب' : 'تحليل الشاشة بعد منح الإذن مرة واحدة'}
             value={autoDetect} tint={CYAN} onToggle={toggleAutoDetect} disabled={!overlayActive} />
         </Card>
 
         <Card>
-          <Text style={styles.cardTitle}>AutoPlay</Text>
-          <Text style={styles.cardSub}>Swipes striker automatically. Fires when board is stable.</Text>
+          <Text style={styles.cardTitle}>التشغيل التلقائي</Text>
+          <Text style={styles.cardSub}>يوجه الضربة تلقائياً عند استقرار لوحة الكيرم.</Text>
 
           {!accessibilityReady && (
             <TouchableOpacity style={styles.banner}
               onPress={() => isAndroid && OverlayModule?.requestAccessibilityPermission()}>
               <Text style={styles.bannerText}>⚠ "AIMxASSIST" not enabled in Accessibility</Text>
-              <Text style={[styles.bannerCta, { color: GOLD }]}>Tap to open Accessibility Settings →</Text>
+              <Text style={[styles.bannerCta, { color: GOLD }]}>اضغط لفتح إعدادات إمكانية الوصول ←</Text>
             </TouchableOpacity>
           )}
 
-          <Row label="Auto Shoot"
-            sub={autoPlay ? 'ACTIVE — switch to your Carrom game now' : 'Off — tap to start auto-shooting'}
-            value={autoPlay} tint={GREEN} onToggle={toggleAutoPlay}
+          <Row label="التسديد التلقائي"
+            sub={autoPlay ? 'مفعّل — انتقل الآن إلى لعبة الكيرم' : 'متوقف — اضغط لبدء التسديد التلقائي'}
+            value={autoPlay} tint={GREEN} onToggle={toggleالتشغيل التلقائي}
             disabled={!overlayActive || !autoDetect || !accessibilityReady} />
 
           <SliderRow label="Min Delay" value={autoPlayDelay}
             min={500} max={5000} step={100} color={GREEN}
             display={(autoPlayDelay/1000).toFixed(1) + ' s'}
-            leftLabel="Fast 0.5 s" rightLabel="Slow 5 s"
+            leftLabel="سريع 0.5 ث" rightLabel="بطيء 5 ث"
             onChange={onDelay} />
 
           <TouchableOpacity
             style={[styles.shootBtn, (!overlayActive||!autoDetect||!accessibilityReady)&&styles.disabled]}
             onPress={shootNow}
             disabled={!overlayActive||!autoDetect||!accessibilityReady}>
-            <Text style={styles.shootBtnText}>▶  Shoot Best Shot Now</Text>
+            <Text style={styles.shootBtnText}>▶  نفّذ أفضل ضربة الآن</Text>
           </TouchableOpacity>
         </Card>
 
         <Card>
-          <SliderRow label="Shot Power" value={sensitivity}
+          <SliderRow label="قوة الضربة" value={sensitivity}
             min={0.3} max={3.0} step={0.1} color={GOLD}
             display={sensitivity.toFixed(1) + 'x'}
-            leftLabel="Soft" rightLabel="Hard"
+            leftLabel="خفيف" rightLabel="قوي"
             onChange={onSensitivity} />
         </Card>
 
         <Card>
-          <SliderRow label="Detection Sensitivity" value={detectThreshold}
+          <SliderRow label="حساسية التحليل" value={detectThreshold}
             min={12} max={50} step={1} color={CYAN}
             display={String(detectThreshold)}
-            leftLabel="More" rightLabel="Fewer"
+            leftLabel="أكثر" rightLabel="أقل"
             onChange={onThreshold}
-            sub="Lower = more circles detected (may add false positives). Raise to 35–45 to filter ghost circles." />
+            sub="القيمة الأقل تكتشف قطعاً أكثر، وقد تظهر نتائج زائدة. ارفعها لتقليل الاكتشافات الخاطئة." />
         </Card>
 
         <Card>
-          <Text style={styles.cardTitle}>How to Use</Text>
+          <Text style={styles.cardTitle}>طريقة الاستخدام</Text>
           {[
-            '1. Grant "Draw over apps" permission',
-            '2. Turn on the Aim Overlay',
-            '3. Enable Auto-Detect (grants screen capture)',
-            '4. Open Carrom Pool — lines appear over coins',
-            '5. Gold line = best shot. Cyan = 2nd best, etc.',
-            '6. For AutoPlay: enable "AIMxASSIST" in Accessibility',
-            '7. Flip Auto Shoot ON, then switch to Carrom Pool',
+            '١. امنح إذن الظهور فوق التطبيقات',
+            '2. Turn on the نافذة المساعدة العائمة',
+            '٣. فعّل التحليل التلقائي وامنح إذن الشاشة',
+            '٤. افتح لعبة الكيرم وستظهر خطوط التصويب',
+            '٥. الخط الذهبي يوضح أفضل ضربة',
+            '6. For التشغيل التلقائي: enable "AIMxASSIST" in Accessibility',
+            '7. Flip التسديد التلقائي ON, then switch to Carrom Pool',
           ].map((s, i) => <Text key={i} style={styles.step}>{s}</Text>)}
           <View style={styles.tip}>
             <Text style={{ color: GOLD, fontSize: 12 }}>
-              AutoPlay waits for a stable board before firing. It will never activate while you are viewing this app.
+              التشغيل التلقائي waits for a stable board before firing. It will never activate while you are viewing this app.
             </Text>
           </View>
         </Card>
 
         <Text style={styles.footer}>
-          AIMxASSIST v8.4 • Ghost-Ball AI • Stable AutoPlay • Android 6+{'\n'}
-          Pure-Java detection — no OpenCV required
+          AIMxASSIST v8.4 • Ghost-Ball AI • Stable التشغيل التلقائي • Android 6+{'\n'}
+          تحليل مدمج — لا يحتاج إلى OpenCV
         </Text>
       </ScrollView>
     </View>
