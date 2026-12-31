@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">القيادة</string>
-    <string name="accessibility_service_description">القيادة — auto-shoots the striker in Carrom Pool by injecting a swipe gesture. No root required. Disable when not playing.</string>
+    <string name="accessibility_service_description">القيادة — يساعد على التصويب والتسديد في لعبة الكيرم. عطّل الخدمة عند عدم اللعب.</string>
 </resources>
