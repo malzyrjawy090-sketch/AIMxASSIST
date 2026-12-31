@@ -77,7 +77,7 @@ public class BoardDetector {
         try { return run(src); }
         catch (Throwable t) {
             Log.e(TAG, "detect error: " + t.getMessage());
-            return fallbackState(src.getWidth(), src.getHeight());
+            return null;
         }
     }
 
@@ -100,7 +100,7 @@ public class BoardDetector {
         RectF rawBoard = detectByOrangeDensity(pixelBuf, pW, pH);
         if (rawBoard == null) rawBoard = detectByPocketQuadrants(pixelBuf, pW, pH);
         if (rawBoard == null) rawBoard = detectByWoodSurface(pixelBuf, pW, pH);
-        if (rawBoard == null) rawBoard = smartFallback(pW, pH);
+        if (rawBoard == null) return null;
 
         smoothedBoard = smoothRect(smoothedBoard, rawBoard);
         RectF pb = smoothedBoard;
