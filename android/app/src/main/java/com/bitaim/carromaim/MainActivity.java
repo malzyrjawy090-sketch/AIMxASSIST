@@ -57,12 +57,12 @@ public class MainActivity extends AppCompatActivity {
             i.setAction("ACTION_STOP");
             startService(i);
             stopService(new Intent(this, ScreenCaptureService.class));
-            tvStatus.setText("Overlay stopped.");
+            tvStatus.setText("تم إيقاف نافذة المساعدة.");
         } else {
             Intent i = new Intent(this, FloatingOverlayService.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) startForegroundService(i);
             else startService(i);
-            tvStatus.setText("Overlay started — tap the floating button on screen.");
+            tvStatus.setText("تم تشغيل نافذة المساعدة — اضغط الأيقونة العائمة.");
         }
     }
 
@@ -92,8 +92,8 @@ public class MainActivity extends AppCompatActivity {
         boolean overlay  = FloatingOverlayService.INSTANCE != null;
         boolean capture  = ScreenCaptureService.INSTANCE != null;
         boolean autoplay = AutoShootService.isReady();
-        tvStatus.setText("Overlay: " + (overlay ? "ON" : "OFF")
-                + "  |  Capture: " + (capture ? "ON" : "OFF")
-                + "  |  AutoPlay: " + (autoplay ? "ready" : "disabled"));
+        tvStatus.setText("النافذة: " + (overlay ? "تعمل" : "متوقفة")
+                + "  |  تحليل الشاشة: " + (capture ? "يعمل" : "متوقف")
+                + "  |  التسديد: " + (autoplay ? "جاهز" : "غير مفعّل"));
     }
 }
