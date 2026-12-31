@@ -243,7 +243,7 @@ public class FloatingOverlayService extends Service {
         popupShowing = true;
         LinearLayout ll = new LinearLayout(this);
         ll.setOrientation(LinearLayout.VERTICAL);
-        ll.setBackgroundColor(0xF2111122);
+        ll.setBackgroundColor(0xF20A0906);
         ll.setAlpha(0f);
         int pad = (int)(13*dp);
         ll.setPadding(pad, pad, pad, pad);
@@ -258,18 +258,18 @@ public class FloatingOverlayService extends Service {
         ll.addView(title);
 
         addPopupBtn(ll, pad, overlayVisible ? "إخفاء مسار التسديد" : "إظهار مسار التسديد",
-                overlayVisible ? 0xFFFF5555 : 0xFF22DD55,
+                0xFFD4AF37,
                 v -> { toggleAimOverlay(); dismissPopup(); });
 
         addPopupBtn(ll, pad,
                 autoPlayEnabled ? "إيقاف التسديد التلقائي" : (AutoShootService.isReady() ? "تشغيل التسديد التلقائي" : "فعّل إمكانية الوصول أولاً"),
-                autoPlayEnabled ? 0xFFFF5555 : 0xFF6699FF,
+                0xFFD4AF37,
                 v -> { toggleAutoPlayFromPopup(); dismissPopup(); });
 
         if (autoPlayEnabled) {
             TextView hint = new TextView(this);
-            hint.setText("Physics AI active\nFires on stable board");
-            hint.setTextColor(0xFF22DD55);
+            hint.setText("التحليل الذكي يعمل\nينتظر استقرار لوحة اللعب");
+            hint.setTextColor(0xFFD4AF37);
             hint.setTextSize(11);
             hint.setGravity(Gravity.CENTER_HORIZONTAL);
             hint.setPadding(0, (int)(5*dp), 0, 0);
