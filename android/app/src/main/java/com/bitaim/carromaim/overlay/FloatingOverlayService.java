@@ -34,6 +34,7 @@ import androidx.core.app.NotificationCompat;
 import com.bitaim.carromaim.MainActivity;
 import com.bitaim.carromaim.R;
 import com.bitaim.carromaim.auto.AutoShootService;
+import com.bitaim.carromaim.capture.ScreenCaptureService;
 import com.bitaim.carromaim.cv.CarromAI;
 import com.bitaim.carromaim.cv.Coin;
 import com.bitaim.carromaim.cv.GameState;
@@ -209,7 +210,7 @@ public class FloatingOverlayService extends Service {
                 v -> { toggleAimOverlay(); dismissPopup(); });
 
         addPopupBtn(ll, pad,
-                autoPlayEnabled ? "إيقاف التسديد التلقائي" : (AutoShootService.isReady() ? "تشغيل التسديد التلقائي" : "فعّل إمكانية الوصول أولاً"),
+                autoPlayEnabled ? "إيقاف اللعب التلقائي" : (AutoShootService.isReady() && ScreenCaptureService.INSTANCE != null ? "تشغيل اللعب التلقائي" : "فعّل التحليل وإمكانية الوصول أولاً"),
                 0xFFD4AF37,
                 v -> { toggleAutoPlayFromPopup(); dismissPopup(); });
 
@@ -385,7 +386,10 @@ public class FloatingOverlayService extends Service {
     }
 
     private void toggleAutoPlayFromPopup() {
-        if (!AutoShootService.isReady()) { Log.w(TAG,"Accessibility not ready"); return; }
+        if (!AutoShootService.isReady() || ScreenCaptureService.INSTANCE == null) {
+            Log.w(TAG, "Autoplay requires live screen capture and accessibility");
+            return;
+        }
         setAutoPlay(!autoPlayEnabled);
     }
 
