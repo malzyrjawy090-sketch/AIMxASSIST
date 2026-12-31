@@ -2,7 +2,7 @@ name: Build Debug APK
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, al-qiyada-branding ]
   workflow_dispatch:
 
 jobs:
@@ -47,6 +47,6 @@ jobs:
       - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AIMxASSIST-debug
+          name: Al-Qiyada-debug
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
