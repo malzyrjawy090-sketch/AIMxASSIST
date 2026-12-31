@@ -1,5 +1,5 @@
 /**
- * AppNative.tsx — واجهة تطبيق القيادة
+ * AppNative.tsx — React Native shell for AIMxASSIST v8.4
  * Bridges OverlayModule (Java) to the React Native UI.
  * On web (Vite preview) we export the web App component instead.
  */
@@ -21,9 +21,9 @@ const { OverlayModule } = NativeModules as {
     isAutoDetectActive: () => Promise<boolean>;
     setSensitivity: (v: number) => void;
     setDetectionThreshold: (v: number) => void;
-    setالتشغيل التلقائي: (enabled: boolean) => Promise<boolean>;
-    isالتشغيل التلقائيEnabled: () => Promise<boolean>;
-    setالتشغيل التلقائيDelay: (ms: number) => void;
+    setAutoPlay: (enabled: boolean) => Promise<boolean>;
+    isAutoPlayEnabled: () => Promise<boolean>;
+    setAutoPlayDelay: (ms: number) => void;
     shootNow: () => Promise<boolean>;
     isAccessibilityReady: () => Promise<boolean>;
     requestAccessibilityPermission: () => void;
@@ -42,11 +42,11 @@ const BORDER = '#6B5315';
 export default function AppNative() {
   const [overlayActive, setOverlayActive] = useState(false);
   const [autoDetect, setAutoDetect] = useState(false);
-  const [autoPlay, setالتشغيل التلقائي] = useState(false);
+  const [autoPlay, setAutoPlay] = useState(false);
   const [accessibilityReady, setAccessibilityReady] = useState(false);
   const [sensitivity, setSensitivity] = useState(1.0);
   const [detectThreshold, setDetectThreshold] = useState(36);
-  const [autoPlayDelay, setالتشغيل التلقائيDelay] = useState(1800);
+  const [autoPlayDelay, setAutoPlayDelay] = useState(1800);
   const [canOverlay, setCanOverlay] = useState(false);
 
   const poll = useCallback(async () => {
@@ -55,11 +55,11 @@ export default function AppNative() {
       const [overlay, acc, ap] = await Promise.all([
         OverlayModule.canDrawOverlays(),
         OverlayModule.isAccessibilityReady(),
-        OverlayModule.isالتشغيل التلقائيEnabled(),
+        OverlayModule.isAutoPlayEnabled(),
       ]);
       setCanOverlay(overlay);
       setAccessibilityReady(acc);
-      setالتشغيل التلقائي(ap);
+      setAutoPlay(ap);
     } catch (_) {}
   }, []);
 
@@ -75,7 +75,7 @@ export default function AppNative() {
     if (overlayActive) {
       await OverlayModule.stopOverlay();
       await OverlayModule.stopScreenCapture();
-      setOverlayActive(false); setAutoDetect(false); setالتشغيل التلقائي(false);
+      setOverlayActive(false); setAutoDetect(false); setAutoPlay(false);
     } else {
       await OverlayModule.startOverlay();
       setOverlayActive(true);
@@ -86,27 +86,27 @@ export default function AppNative() {
     if (!overlayActive) return;
     if (autoDetect) {
       await OverlayModule.stopScreenCapture();
-      setAutoDetect(false); setالتشغيل التلقائي(false);
+      setAutoDetect(false); setAutoPlay(false);
     } else {
       await OverlayModule.requestScreenCapture();
       setAutoDetect(true);
     }
   }
 
-  async function toggleالتشغيل التلقائي() {
+  async function toggleAutoPlay() {
     if (!overlayActive || !autoDetect) return;
     if (!accessibilityReady) {
       Alert.alert('يلزم تفعيل إمكانية الوصول',
-        'Enable "AIMxASSIST" in Settings → Accessibility → Installed Services, then return here.',
+        'فعّل «القيادة» من الإعدادات ← إمكانية الوصول ← الخدمات المثبتة، ثم ارجع هنا.',
         [{ text: 'فتح الإعدادات', onPress: () => OverlayModule.requestAccessibilityPermission() },
          { text: 'إلغاء' }]);
       return;
     }
     try {
       const next = !autoPlay;
-      await OverlayModule.setالتشغيل التلقائي(next);
-      setالتشغيل التلقائي(next);
-    } catch (e: any) { Alert.alert('التشغيل التلقائي Error', e.message); }
+      await OverlayModule.setAutoPlay(next);
+      setAutoPlay(next);
+    } catch (e: any) { Alert.alert('خطأ في التشغيل التلقائي', e.message); }
   }
 
   async function shootNow() {
@@ -124,8 +124,8 @@ export default function AppNative() {
     if (isAndroid && OverlayModule) OverlayModule.setDetectionThreshold(v);
   }
   function onDelay(v: number) {
-    setالتشغيل التلقائيDelay(v);
-    if (isAndroid && OverlayModule) OverlayModule.setالتشغيل التلقائيDelay(v);
+    setAutoPlayDelay(v);
+    if (isAndroid && OverlayModule) OverlayModule.setAutoPlayDelay(v);
   }
 
   return (
@@ -133,7 +133,7 @@ export default function AppNative() {
       <StatusBar barStyle="light-content" backgroundColor={BG} />
       <View style={styles.header}>
         <Text style={styles.title}>القيادة</Text>
-        <Text style={styles.subtitle}>مساعد الكيرم الذكي • القيادة</Text>
+        <Text style={styles.subtitle}>مساعد الكيرم الذكي • النسخة الذهبية</Text>
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
@@ -154,14 +154,14 @@ export default function AppNative() {
           {!accessibilityReady && (
             <TouchableOpacity style={styles.banner}
               onPress={() => isAndroid && OverlayModule?.requestAccessibilityPermission()}>
-              <Text style={styles.bannerText}>⚠ "AIMxASSIST" not enabled in Accessibility</Text>
+              <Text style={styles.bannerText}>⚠ خدمة «القيادة» غير مفعّلة في إمكانية الوصول</Text>
               <Text style={[styles.bannerCta, { color: GOLD }]}>اضغط لفتح إعدادات إمكانية الوصول ←</Text>
             </TouchableOpacity>
           )}
 
           <Row label="التسديد التلقائي"
             sub={autoPlay ? 'مفعّل — انتقل الآن إلى لعبة الكيرم' : 'متوقف — اضغط لبدء التسديد التلقائي'}
-            value={autoPlay} tint={GREEN} onToggle={toggleالتشغيل التلقائي}
+            value={autoPlay} tint={GREEN} onToggle={toggleAutoPlay}
             disabled={!overlayActive || !autoDetect || !accessibilityReady} />
 
           <SliderRow label="Min Delay" value={autoPlayDelay}
@@ -192,29 +192,29 @@ export default function AppNative() {
             display={String(detectThreshold)}
             leftLabel="أكثر" rightLabel="أقل"
             onChange={onThreshold}
-            sub="القيمة الأقل تكتشف قطعاً أكثر، وقد تظهر نتائج زائدة. ارفعها لتقليل الاكتشافات الخاطئة." />
+            sub="القيمة الأقل تكتشف قطعاً أكثر وقد تظهر نتائج زائدة. ارفعها لتقليل الاكتشافات الخاطئة." />
         </Card>
 
         <Card>
           <Text style={styles.cardTitle}>طريقة الاستخدام</Text>
           {[
             '١. امنح إذن الظهور فوق التطبيقات',
-            '2. Turn on the نافذة المساعدة العائمة',
+            '٢. شغّل نافذة المساعدة العائمة',
             '٣. فعّل التحليل التلقائي وامنح إذن الشاشة',
             '٤. افتح لعبة الكيرم وستظهر خطوط التصويب',
             '٥. الخط الذهبي يوضح أفضل ضربة',
-            '6. For التشغيل التلقائي: enable "AIMxASSIST" in Accessibility',
-            '7. Flip التسديد التلقائي ON, then switch to Carrom Pool',
+            '٦. للتشغيل التلقائي فعّل خدمة القيادة في إمكانية الوصول',
+            '٧. شغّل التسديد التلقائي ثم ارجع للعبة الكيرم',
           ].map((s, i) => <Text key={i} style={styles.step}>{s}</Text>)}
           <View style={styles.tip}>
             <Text style={{ color: GOLD, fontSize: 12 }}>
-              التشغيل التلقائي waits for a stable board before firing. It will never activate while you are viewing this app.
+              ينتظر التسديد التلقائي استقرار اللوحة، ولا يعمل أثناء فتح هذا التطبيق.
             </Text>
           </View>
         </Card>
 
         <Text style={styles.footer}>
-          AIMxASSIST v8.4 • Ghost-Ball AI • Stable التشغيل التلقائي • Android 6+{'\n'}
+          القيادة • مساعد الكيرم الذكي • Android 6+{'\n'}
           تحليل مدمج — لا يحتاج إلى OpenCV
         </Text>
       </ScrollView>
