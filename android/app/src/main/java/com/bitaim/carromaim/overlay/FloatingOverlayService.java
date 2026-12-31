@@ -249,7 +249,7 @@ public class FloatingOverlayService extends Service {
         ll.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("AIMxASSIST v8.4");
+        title.setText("القيادة • المساعد الذكي");
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.parseColor("#FFD700"));
         title.setTextSize(14);
@@ -257,12 +257,12 @@ public class FloatingOverlayService extends Service {
         title.setPadding(0, 0, 0, (int)(6*dp));
         ll.addView(title);
 
-        addPopupBtn(ll, pad, overlayVisible ? "Lines OFF" : "Lines ON",
+        addPopupBtn(ll, pad, overlayVisible ? "إخفاء مسار التسديد" : "إظهار مسار التسديد",
                 overlayVisible ? 0xFFFF5555 : 0xFF22DD55,
                 v -> { toggleAimOverlay(); dismissPopup(); });
 
         addPopupBtn(ll, pad,
-                autoPlayEnabled ? "AutoPlay OFF" : (AutoShootService.isReady() ? "AutoPlay ON" : "Need Accessibility"),
+                autoPlayEnabled ? "إيقاف التسديد التلقائي" : (AutoShootService.isReady() ? "تشغيل التسديد التلقائي" : "فعّل إمكانية الوصول أولاً"),
                 autoPlayEnabled ? 0xFFFF5555 : 0xFF6699FF,
                 v -> { toggleAutoPlayFromPopup(); dismissPopup(); });
 
@@ -453,8 +453,8 @@ public class FloatingOverlayService extends Service {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "AIMxASSIST v8.4 Running", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Aim assist overlay active — physics AI ready");
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "القيادة • المساعد الذكي", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("نافذة المساعدة العائمة قيد التشغيل");
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
         }
@@ -467,11 +467,11 @@ public class FloatingOverlayService extends Service {
         Intent openIntent = new Intent(this, MainActivity.class);
         PendingIntent openPi = PendingIntent.getActivity(this, 1, openIntent, piFlags);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("AIMxASSIST v8.4 — Physics AI Active")
-                .setContentText("Ghost-ball + sub-pixel physics autoplay ready")
+                .setContentTitle("القيادة — المساعد الذكي")
+                .setContentText("مساعد الكيرم يعمل في الخلفية")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(openPi)
-                .addAction(0, "Stop", stopPi)
+                .addAction(0, "إيقاف", stopPi)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
