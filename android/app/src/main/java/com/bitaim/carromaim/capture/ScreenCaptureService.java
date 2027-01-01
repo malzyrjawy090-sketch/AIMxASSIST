@@ -186,6 +186,8 @@ public class ScreenCaptureService extends Service {
         return cropped;
     }
 
+    public void setPlayerSide(String side) { if (detector != null) detector.setPlayerSide(side); }
+
     public void setMinRadius(float v)       { detector.setMinRadiusFrac(v); }
     public void setMaxRadius(float v)       { detector.setMaxRadiusFrac(v); }
     public void setDetectionParam(double v) { detector.setParam2(v); }
