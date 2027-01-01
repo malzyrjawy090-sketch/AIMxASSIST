@@ -109,6 +109,9 @@ public class FloatingOverlayService extends Service {
     public void onCreate() {
         super.onCreate();
         INSTANCE = this;
+        String savedColor = getSharedPreferences("al_qiyada_settings", MODE_PRIVATE)
+                .getString("player_color", "تلقائي");
+        CarromAI.setPlayerColor("أسود".equals(savedColor) ? Coin.COLOR_BLACK : Coin.COLOR_WHITE);
         dp = getResources().getDisplayMetrics().density;
         DisplayMetrics dm = getResources().getDisplayMetrics();
         screenWidth = dm.widthPixels;
