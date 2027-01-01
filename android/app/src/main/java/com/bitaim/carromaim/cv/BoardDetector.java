@@ -44,6 +44,11 @@ public class BoardDetector {
     private final float emaA;
     private final int  scanStep;
 
+    private volatile String playerSide = "auto";
+    public void setPlayerSide(String side) {
+        if ("top".equals(side) || "bottom".equals(side) || "auto".equals(side)) playerSide = side;
+    }
+
     private RectF smoothedBoard = null;
     private int[] pixelBuf      = null;
 
@@ -117,20 +122,21 @@ public class BoardDetector {
             scaled.add(new Coin(c.pos.x * inv, c.pos.y * inv,
                     c.radius * inv, c.color, false));
 
-        float strikerThreshY = (pb.top + pb.height() * 0.62f) * inv;
+        float strikerThreshY = (pb.top + pb.height() * ("top".equals(playerSide) ? 0.38f : 0.62f)) * inv;
+        boolean topPlayer = "top".equals(playerSide);
         float boardCX        = srcBoard.centerX();
         float strikerZoneW   = srcBoard.width() * 0.55f;
 
         Coin striker = null;
         for (Coin c : scaled) {
             if (c.color != PX_BLUE) continue;
-            if (c.pos.y < strikerThreshY) continue;
+            if (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY) continue;
             if (striker == null || c.radius > striker.radius) striker = c;
         }
         if (striker == null) {
             for (Coin c : scaled) {
                 if (c.color != Coin.COLOR_WHITE) continue;
-                if (c.pos.y < strikerThreshY) continue;
+                if (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY) continue;
                 if (Math.abs(c.pos.x - boardCX) > strikerZoneW) continue;
                 if (striker == null || c.radius > striker.radius) striker = c;
             }
