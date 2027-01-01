@@ -5,7 +5,9 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.view.View;
 import android.widget.Button;
+import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -19,6 +21,8 @@ import com.bitaim.carromaim.overlay.FloatingOverlayService;
 public class MainActivity extends AppCompatActivity {
 
     private static final int REQ_OVERLAY = 1001;
+    // Local entry screen only; this is not server-side account security.
+    private static final String APP_PASSWORD = "1999";
     private TextView tvStatus;
     private Button btnAutoPlay;
 
@@ -27,6 +31,27 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
+        View loginScreen = findViewById(R.id.login_screen);
+        View mainContent = findViewById(R.id.main_content);
+        EditText password = findViewById(R.id.et_password);
+        TextView loginError = findViewById(R.id.tv_login_error);
+        Button loginButton = findViewById(R.id.btn_login);
+
+        loginButton.setOnClickListener(v -> {
+            if (APP_PASSWORD.equals(password.getText().toString().trim())) {
+                loginError.setVisibility(View.GONE);
+                loginScreen.setVisibility(View.GONE);
+                mainContent.setVisibility(View.VISIBLE);
+                initialiseControls();
+            } else {
+                loginError.setText("كلمة المرور غير صحيحة، حاول مرة ثانية");
+                loginError.setVisibility(View.VISIBLE);
+                password.setText("");
+            }
+        });
+    }
+
+    private void initialiseControls() {
         tvStatus = findViewById(R.id.tv_status);
         Button btnOverlay = findViewById(R.id.btn_overlay);
         btnOverlay.setOnClickListener(v -> toggleOverlay());
@@ -46,7 +71,7 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        updateStatus();
+        if (tvStatus != null) updateStatus();
     }
 
     private void toggleOverlay() {
