@@ -25,7 +25,11 @@ import java.util.Map;
 public class CarromAI {
 
     private static volatile boolean sLowEnd = false;
+    private static volatile int sPlayerColor = Coin.COLOR_WHITE;
     public static void setLowEndMode(boolean v) { sLowEnd = v; }
+    public static void setPlayerColor(int color) {
+        if (color == Coin.COLOR_WHITE || color == Coin.COLOR_BLACK) sPlayerColor = color;
+    }
 
     private static final float L_LEFT   =  80f;
     private static final float L_RIGHT  = 620f;
@@ -216,8 +220,8 @@ public class CarromAI {
         float score=0; int myPots=0;
         for (LPiece p:res.pocketed) {
             if (p.color==Coin.COLOR_RED)   {score+=250;} 
-            else if (p.color==Coin.COLOR_WHITE){score+=100;myPots++;}
-            else {score+=50;myPots++;}
+            else if (p.color==sPlayerColor){score+=100;myPots++;}
+            else {score+=50;}
         }
         if (myPots>=2) score+=400; if (myPots>=3) score+=900; if (myPots>=4) score+=2000;
         for (LPiece p:res.finalState) {
@@ -381,7 +385,7 @@ public class CarromAI {
                 if (!strikerSafe(sLX,sLY,gx,gy)) continue;
                 float pwr=calibratePower(sLX,sLY,gx,gy,pk[0],pk[1]);
                 float sc=2000f/(dist2(piece.x,piece.y,pk[0],pk[1])+1f)+
-                        (piece.color==Coin.COLOR_RED?500f:piece.color==Coin.COLOR_WHITE?200f:100f);
+                        (piece.color==Coin.COLOR_RED?500f:piece.color==sPlayerColor?200f:100f);
                 PointF ghostScr=new PointF(denormX(gx,b),denormY(gy,b));
                 Coin coinRef=findCoin(state,piece);
                 results.add(new AiShot(ghostScr,coinRef,state.pockets.get(pi),sc,pwr,0,false));
