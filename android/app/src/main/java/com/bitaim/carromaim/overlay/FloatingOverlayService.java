@@ -18,6 +18,7 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.Gravity;
@@ -328,8 +329,7 @@ public class FloatingOverlayService extends Service {
             bp.setMargins((int)(2*dp),0,(int)(2*dp),0);
             positions.addView(b,bp);
             b.setOnClickListener(v -> {
-                setShotMode(p.equals("بالأسفل") ? "bottom" : p.equals("بالأعلى") ? "top" : "auto");
-                Toast.makeText(this,"تم اختيار موقع اللاعب: "+p,Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"اختيار الموقع محفوظ للواجهة؛ ربطه بكشف اتجاه اللاعب ما زال يحتاج اختباراً.",Toast.LENGTH_LONG).show();
             });
         }
         panel.addView(positions);
@@ -345,8 +345,7 @@ public class FloatingOverlayService extends Service {
             bp.setMargins((int)(2*dp),0,(int)(2*dp),0);
             colors.addView(b,bp);
             b.setOnClickListener(v -> {
-                setShotMode(choice.equals("أبيض") ? "white" : choice.equals("أسود") ? "black" : "auto");
-                Toast.makeText(this,"اختيار لون القطع: "+choice,Toast.LENGTH_SHORT).show();
+                Toast.makeText(this,"اختيار اللون ظاهر في الواجهة؛ ربطه بكشف لون القطع ما زال يحتاج اختباراً.",Toast.LENGTH_LONG).show();
             });
         }
         panel.addView(colors);
