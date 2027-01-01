@@ -55,7 +55,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class FloatingOverlayService extends Service {
 
-    private static final String TAG        = "FloatingOverlayService";
+    private static final String TAG        = "AlQiyadaOverlay";
     private static final String CHANNEL_ID = "aimxassist_channel";
     private static final int    NOTIF_ID   = 1001;
 
