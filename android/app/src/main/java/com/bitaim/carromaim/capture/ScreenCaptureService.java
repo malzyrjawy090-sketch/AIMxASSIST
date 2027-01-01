@@ -45,7 +45,7 @@ import java.nio.ByteBuffer;
  */
 public class ScreenCaptureService extends Service {
 
-    private static final String TAG = "BitAim/Capture";
+    private static final String TAG = "Al-Qiyada/Capture";
     public  static final String EXTRA_RESULT_CODE = "resultCode";
     public  static final String EXTRA_DATA        = "data";
 
@@ -215,7 +215,7 @@ public class ScreenCaptureService extends Service {
 
     private void createChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "Bit-Aim Auto-Detect", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "القيادة — تحليل الشاشة", NotificationManager.IMPORTANCE_LOW);
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
         }
@@ -223,8 +223,8 @@ public class ScreenCaptureService extends Service {
 
     private Notification buildNotification() {
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("AIMxASSIST — Auto-Detect Running")
-                .setContentText("Reading screen for striker / coin / pocket detection")
+                .setContentTitle("القيادة — تحليل الشاشة يعمل")
+                .setContentText("تحليل لوحة الكيرم لاكتشاف القرص والقطع والجيوب")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)

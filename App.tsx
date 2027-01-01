@@ -1,5 +1,5 @@
 /**
- * AIMxASSIST — v8.1
+ * القيادة — v8.1
  * Main React Native UI
  *
  * v8.1 changes:
@@ -33,19 +33,19 @@ const {OverlayModule} = NativeModules;
 type ShotMode = 'ALL' | 'DIRECT' | 'AI' | 'GOLDEN' | 'LUCKY';
 
 const SHOT_MODES: {mode: ShotMode; label: string; desc: string}[] = [
-  {mode: 'ALL',    label: 'All Lines', desc: 'Show every prediction simultaneously'},
-  {mode: 'DIRECT', label: 'Direct',    desc: 'Striker straight line only'},
-  {mode: 'AI',     label: 'AI Aim',    desc: 'Striker + coin chain reactions'},
-  {mode: 'GOLDEN', label: 'Golden',    desc: 'Up to one cushion bounce'},
-  {mode: 'LUCKY',  label: 'Lucky',     desc: 'Up to two cushion bounces'},
+  {mode: 'ALL',    label: 'كل المسارات', desc: 'Show every prediction simultaneously'},
+  {mode: 'DIRECT', label: 'مباشر',    desc: 'Striker straight line only'},
+  {mode: 'AI',     label: 'تصويب ذكي',    desc: 'Striker + coin chain reactions'},
+  {mode: 'GOLDEN', label: 'ذهبي',    desc: 'Up to one cushion bounce'},
+  {mode: 'LUCKY',  label: 'حظ',     desc: 'Up to two cushion bounces'},
 ];
 
 const LINE_LEGEND = [
   {color: '#FFD700', label: '#1 Best (Gold)'},
-  {color: '#00E5FF', label: '#2 (Cyan)'},
+  {color: '#D4AF37', label: '#2 (Cyan)'},
   {color: '#FF8A00', label: '#3 (Orange)'},
   {color: '#D946EF', label: '#4 (Purple)'},
-  {color: '#22C55E', label: '#5 (Green)'},
+  {color: '#D4AF37', label: '#5 (Green)'},
 ];
 
 export default function App() {
@@ -56,8 +56,8 @@ export default function App() {
   const [sensitivity, setSensitivity]         = useState(1.0);
   const [detectThreshold, setDetectThreshold] = useState(36);
 
-  const [autoPlay, setAutoPlayState]          = useState(false);
-  const [autoPlayDelay, setAutoPlayDelay]     = useState(2.0);
+  const [autoPlay, setالتسديد التلقائيState]          = useState(false);
+  const [autoPlayDelay, setالتسديد التلقائيDelay]     = useState(2.0);
   const [accessibilityReady, setAccessibilityReady] = useState(false);
 
   useEffect(() => {
@@ -83,8 +83,8 @@ export default function App() {
     } catch { setAccessibilityReady(false); }
 
     try {
-      const ap = await OverlayModule.isAutoPlayEnabled();
-      setAutoPlayState(ap);
+      const ap = await OverlayModule.isالتسديد التلقائيEnabled();
+      setالتسديد التلقائيState(ap);
     } catch {}
   }, []);
 
@@ -94,8 +94,8 @@ export default function App() {
       setTimeout(refreshStatus, 1500);
     } catch {
       Alert.alert('Permission Needed',
-        'Please grant "Display over other apps" in Settings.',
-        [{text: 'Open Settings', onPress: () => Linking.openSettings()}]);
+        'يرجى منح إذن الظهور فوق التطبيقات من الإعدادات.',
+        [{text: 'فتح الإعدادات', onPress: () => Linking.openSettings()}]);
     }
   }, [refreshStatus]);
 
@@ -104,8 +104,8 @@ export default function App() {
     try {
       if (overlayActive) {
         if (autoPlay) {
-          try { await OverlayModule.setAutoPlay(false); } catch {}
-          setAutoPlayState(false);
+          try { await OverlayModule.setالتسديد التلقائي(false); } catch {}
+          setالتسديد التلقائيState(false);
         }
         await OverlayModule.stopOverlay();
         setOverlayActive(false);
@@ -115,14 +115,14 @@ export default function App() {
         setOverlayActive(true);
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Could not toggle overlay');
+      Alert.alert('خطأ', e.message || 'تعذر تشغيل واجهة التصويب');
     }
   }, [hasOverlay, overlayActive, autoPlay, requestOverlay]);
 
   const toggleAutoDetect = useCallback(async () => {
     if (!overlayActive) {
-      Alert.alert('Start Overlay First',
-        'Turn on the Aim Overlay before enabling auto-detect.');
+      Alert.alert('شغّل واجهة التصويب أولاً',
+        'شغّل واجهة التصويب أولاً قبل تفعيل كشف القطع.');
       return;
     }
     try {
@@ -134,63 +134,63 @@ export default function App() {
         setTimeout(refreshStatus, 2500);
       }
     } catch (e: any) {
-      Alert.alert('Error', e.message || 'Could not toggle screen capture');
+      Alert.alert('خطأ', e.message || 'تعذر تشغيل تسجيل الشاشة');
     }
   }, [overlayActive, autoDetect, refreshStatus]);
 
-  const toggleAutoPlay = useCallback(async () => {
+  const toggleالتسديد التلقائي = useCallback(async () => {
     if (!overlayActive || !autoDetect) {
-      Alert.alert('Prerequisites Missing',
-        'Start the Overlay and enable Auto-Detect first, then turn on AutoPlay.');
+      Alert.alert('متطلبات غير مكتملة',
+        'شغّل واجهة التصويب وكشف القطع أولاً، ثم فعّل التسديد التلقائي.');
       return;
     }
     if (!accessibilityReady && !autoPlay) {
       Alert.alert(
-        'Accessibility Required',
-        'Enable "AIMxASSIST" in Android Accessibility Settings so the app can ' +
+        'إذن إمكانية الوصول مطلوب',
+        'Enable "القيادة" in Android Accessibility Settings so the app can ' +
         'swipe the striker automatically.',
         [
-          {text: 'Open Accessibility', onPress: () => OverlayModule.requestAccessibilityPermission()},
-          {text: 'Cancel', style: 'cancel'},
+          {text: 'فتح إمكانية الوصول', onPress: () => OverlayModule.requestAccessibilityPermission()},
+          {text: 'إلغاء', style: 'cancel'},
         ]);
       return;
     }
     try {
       const next = !autoPlay;
-      await OverlayModule.setAutoPlay(next);
-      setAutoPlayState(next);
+      await OverlayModule.setالتسديد التلقائي(next);
+      setالتسديد التلقائيState(next);
       if (next) {
         Alert.alert(
-          'AutoPlay Enabled',
-          'Now switch to your carrom game. The app fires automatically once it detects a stable board — it will NOT fire while you are on this screen.',
-          [{text: 'Got it'}]);
+          'تم تفعيل التسديد التلقائي',
+          'انتقل إلى لعبة الكيرم. سيحاول التطبيق التسديد عند اكتشاف لوحة ثابتة، ولن يطلق أثناء وجودك في هذه الشاشة.',
+          [{text: 'حسناً'}]);
       }
     } catch (e: any) {
       if (e.code === 'ERR_NO_ACCESSIBILITY') {
-        Alert.alert('Accessibility Not Ready',
-          'Enable "AIMxASSIST" in Accessibility Settings first.',
-          [{text: 'Open Settings', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
+        Alert.alert('إمكانية الوصول غير جاهزة',
+          'فعّل خدمة القيادة من إعدادات إمكانية الوصول أولاً.',
+          [{text: 'فتح الإعدادات', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
       } else {
-        Alert.alert('Error', e.message || 'Could not toggle autoplay');
+        Alert.alert('خطأ', e.message || 'تعذر تشغيل التسديد التلقائي');
       }
     }
   }, [overlayActive, autoDetect, accessibilityReady, autoPlay]);
 
   const shootNow = useCallback(async () => {
     if (!overlayActive || !autoDetect) {
-      Alert.alert('Not Ready', 'Overlay and Auto-Detect must be active first.');
+      Alert.alert('غير جاهز', 'يجب تشغيل واجهة التصويب وكشف القطع أولاً.');
       return;
     }
     if (!accessibilityReady) {
-      Alert.alert('Accessibility Not Ready',
-        'Enable "AIMxASSIST" in Accessibility Settings first.',
-        [{text: 'Open Settings', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
+      Alert.alert('Accessibility غير جاهز',
+        'فعّل خدمة القيادة من إعدادات إمكانية الوصول أولاً.',
+        [{text: 'فتح الإعدادات', onPress: () => OverlayModule.requestAccessibilityPermission()}]);
       return;
     }
     try {
       await OverlayModule.shootNow();
     } catch (e: any) {
-      Alert.alert('Shot Failed', e.message || 'Make sure you are in the carrom game with a stable board');
+      Alert.alert('فشل التسديد', e.message || 'تأكد أنك داخل لعبة الكيرم وأن اللوحة ثابتة');
     }
   }, [overlayActive, autoDetect, accessibilityReady]);
 
@@ -209,18 +209,18 @@ export default function App() {
     try { OverlayModule.setDetectionThreshold(val); } catch {}
   }, []);
 
-  const handleAutoPlayDelayChange = useCallback(async (val: number) => {
-    setAutoPlayDelay(val);
-    try { await OverlayModule.setAutoPlayDelay(Math.round(val * 1000)); } catch {}
+  const handleالتسديد التلقائيDelayChange = useCallback(async (val: number) => {
+    setالتسديد التلقائيDelay(val);
+    try { await OverlayModule.setالتسديد التلقائيDelay(Math.round(val * 1000)); } catch {}
   }, []);
 
   return (
     <View style={styles.root}>
-      <StatusBar barStyle="light-content" backgroundColor="#0D0D1A" />
+      <StatusBar barStyle="light-content" backgroundColor="#050505" />
 
       <View style={styles.header}>
-        <Text style={styles.logo}>AIMxASSIST</Text>
-        <Text style={styles.subtitle}>Auto-Detect Carrom Aim Assist • v8.1</Text>
+        <Text style={styles.logo}>القيادة</Text>
+        <Text style={styles.subtitle}>مساعد تصويب الكيرم • v8.1</Text>
       </View>
 
       <ScrollView style={styles.scroll}
@@ -230,9 +230,9 @@ export default function App() {
         {!hasOverlay && (
           <TouchableOpacity style={styles.permBanner} onPress={requestOverlay}>
             <Text style={styles.permBannerText}>
-              Grant "Display over other apps" to use the overlay
+              اسمح بالظهور فوق التطبيقات لتشغيل واجهة التصويب
             </Text>
-            <Text style={styles.permBannerCta}>Tap to grant →</Text>
+            <Text style={styles.permBannerCta}>اضغط لمنح الإذن ←</Text>
           </TouchableOpacity>
         )}
 
@@ -240,11 +240,11 @@ export default function App() {
         <View style={styles.card}>
           <View style={styles.row}>
             <View style={{flex: 1, paddingRight: 8}}>
-              <Text style={styles.cardTitle}>Aim Overlay</Text>
+              <Text style={styles.cardTitle}>واجهة التصويب</Text>
               <Text style={styles.cardSub}>
                 {overlayActive
-                  ? 'Running — aim lines visible on top of Carrom Pool'
-                  : 'Start to draw aim lines over any carrom game'}
+                  ? 'يعمل الآن — خطوط التصويب تظهر فوق لعبة الكيرم'
+                  : 'شغّل لعرض خطوط التصويب فوق لعبة الكيرم'}
               </Text>
             </View>
             <Switch value={overlayActive} onValueChange={toggleOverlay}
@@ -254,64 +254,63 @@ export default function App() {
 
           <View style={[styles.row, {marginTop: 14}]}>
             <View style={{flex: 1, paddingRight: 8}}>
-              <Text style={styles.cardTitle}>Auto-Detect (CV)</Text>
+              <Text style={styles.cardTitle}>كشف القطع تلقائياً</Text>
               <Text style={styles.cardSub}>
                 {autoDetect
-                  ? 'Reading screen — striker, coins and pockets detected automatically'
-                  : 'Pure-Java detector: reads screen pixels in real-time (one-time permission)'}
+                  ? 'تتم قراءة الشاشة وكشف القرص والقطع والجيوب تلقائياً'
+                  : 'كشف مباشر لمحتويات الشاشة (يتطلب إذن تسجيل الشاشة مرة واحدة)'}
               </Text>
             </View>
             <Switch value={autoDetect} onValueChange={toggleAutoDetect}
-              trackColor={{false: '#333', true: '#00E5FF'}}
+              trackColor={{false: '#333', true: '#D4AF37'}}
               thumbColor={autoDetect ? '#FFF' : '#888'} />
           </View>
         </View>
 
-        {/* AutoPlay */}
+        {/* التسديد التلقائي */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>AutoPlay</Text>
+          <Text style={styles.cardTitle}>التسديد التلقائي</Text>
           <Text style={styles.cardSub}>
-            Automatically swipes the striker. Fires ONLY when the carrom board
-            is stable — never while you are on this screen.
-            Requires Overlay + Auto-Detect + Accessibility.
+            يحرك قرص الضرب تلقائياً عند ثبات لوحة الكيرم فقط.
+            يتطلب تشغيل واجهة التصويب وكشف القطع وإذن إمكانية الوصول.
           </Text>
 
           {!accessibilityReady && (
             <TouchableOpacity style={styles.permBanner}
               onPress={() => OverlayModule.requestAccessibilityPermission()}>
               <Text style={styles.permBannerText}>
-                "AIMxASSIST" not enabled in Accessibility Settings
+                خدمة القيادة غير مفعّلة في إعدادات إمكانية الوصول
               </Text>
-              <Text style={styles.permBannerCta}>Tap to open Settings →</Text>
+              <Text style={styles.permBannerCta}>اضغط لفتح الإعدادات ←</Text>
             </TouchableOpacity>
           )}
 
           <View style={[styles.row, {marginTop: 10}]}>
             <View style={{flex: 1, paddingRight: 8}}>
-              <Text style={styles.cardTitle}>Auto Shoot</Text>
+              <Text style={styles.cardTitle}>إطلاق تلقائي</Text>
               <Text style={styles.cardSub}>
                 {autoPlay
-                  ? 'ACTIVE — switch to carrom game, fires on stable board'
-                  : 'Off — tap to start automatic shooting'}
+                  ? 'مفعّل — انتقل إلى لعبة الكيرم للتسديد عند ثبات اللوحة'
+                  : 'متوقف — اضغط لتفعيل التسديد التلقائي'}
               </Text>
             </View>
-            <Switch value={autoPlay} onValueChange={toggleAutoPlay}
-              trackColor={{false: '#333', true: '#22C55E'}}
+            <Switch value={autoPlay} onValueChange={toggleالتسديد التلقائي}
+              trackColor={{false: '#333', true: '#D4AF37'}}
               thumbColor={autoPlay ? '#FFF' : '#888'} />
           </View>
 
           <View style={[styles.rowSpread, {marginTop: 12}]}>
-            <Text style={styles.cardTitle}>Min Delay Between Shots</Text>
+            <Text style={styles.cardTitle}>الفاصل بين الضربات</Text>
             <Text style={styles.valueLabel}>{autoPlayDelay.toFixed(1)} s</Text>
           </View>
           <Slider style={styles.slider}
             minimumValue={0.5} maximumValue={5.0} step={0.1}
-            value={autoPlayDelay} onValueChange={handleAutoPlayDelayChange}
-            minimumTrackTintColor="#22C55E" maximumTrackTintColor="#333"
-            thumbTintColor="#22C55E" />
+            value={autoPlayDelay} onValueChange={handleالتسديد التلقائيDelayChange}
+            minimumTrackTintColor="#D4AF37" maximumTrackTintColor="#333"
+            thumbTintColor="#D4AF37" />
           <View style={styles.rowSpread}>
-            <Text style={styles.sliderEndLabel}>Fast (0.5 s)</Text>
-            <Text style={styles.sliderEndLabel}>Slow (5 s)</Text>
+            <Text style={styles.sliderEndLabel}>سريع (0.5 ثانية)</Text>
+            <Text style={styles.sliderEndLabel}>بطيء (5 ثوانٍ)</Text>
           </View>
 
           <TouchableOpacity
@@ -319,15 +318,15 @@ export default function App() {
               (!overlayActive || !autoDetect || !accessibilityReady) && styles.btnDisabled]}
             onPress={shootNow}
             disabled={!overlayActive || !autoDetect || !accessibilityReady}>
-            <Text style={styles.shootNowText}>▶  Shoot Best Shot Now</Text>
+            <Text style={styles.shootNowText}>▶  نفّذ أفضل ضربة الآن</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Prediction Lines */}
+        {/* خطوط التوقع */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>Prediction Lines</Text>
+          <Text style={styles.cardTitle}>خطوط التوقع</Text>
           <Text style={styles.cardSub}>
-            Up to 5 lines — ranked by AI ghost-ball score. Gold = best shot.
+            حتى 5 مسارات مرتبة حسب أفضلية التصويب. الذهبي هو الأفضل.
           </Text>
           <View style={styles.shotGrid}>
             {SHOT_MODES.map(({mode, label, desc}) => (
@@ -346,16 +345,16 @@ export default function App() {
             {LINE_LEGEND.map(item => (
               <LegendDot key={item.label} color={item.color} label={item.label} />
             ))}
-            <LegendDot color="#FFFFFF" label="Striker path" />
-            <LegendDot color="#00E5FF" label="Wall bounce" />
-            <LegendDot color="#22C55E" label="Coin → pocket" />
+            <LegendDot color="#FFFFFF" label="مسار قرص الضرب" />
+            <LegendDot color="#D4AF37" label="ارتداد عن الحافة" />
+            <LegendDot color="#D4AF37" label="القطعة ← الجيب" />
           </View>
         </View>
 
-        {/* Shot Power */}
+        {/* قوة الضربة */}
         <View style={styles.card}>
           <View style={styles.rowSpread}>
-            <Text style={styles.cardTitle}>Shot Power</Text>
+            <Text style={styles.cardTitle}>قوة الضربة</Text>
             <Text style={styles.valueLabel}>{sensitivity.toFixed(1)}x</Text>
           </View>
           <Slider style={styles.slider}
@@ -364,49 +363,48 @@ export default function App() {
             minimumTrackTintColor="#FFD700" maximumTrackTintColor="#333"
             thumbTintColor="#FFD700" />
           <View style={styles.rowSpread}>
-            <Text style={styles.sliderEndLabel}>Soft</Text>
-            <Text style={styles.sliderEndLabel}>Hard</Text>
+            <Text style={styles.sliderEndLabel}>خفيف</Text>
+            <Text style={styles.sliderEndLabel}>قوي</Text>
           </View>
         </View>
 
-        {/* Detection Sensitivity */}
+        {/* دقة كشف القطع */}
         <View style={styles.card}>
           <View style={styles.rowSpread}>
-            <Text style={styles.cardTitle}>Detection Sensitivity</Text>
-            <Text style={[styles.valueLabel, {color: '#00E5FF'}]}>{detectThreshold}</Text>
+            <Text style={styles.cardTitle}>دقة كشف القطع</Text>
+            <Text style={[styles.valueLabel, {color: '#D4AF37'}]}>{detectThreshold}</Text>
           </View>
           <Text style={styles.cardSub}>
-            Lower = detects more circles (more false positives).
-            Raise to 35–45 to reduce ghost circles.
+            القيمة الأقل تكشف دوائر أكثر وقد تزيد الأخطاء.
+            ارفعها إلى 35–45 لتقليل الدوائر الوهمية.
           </Text>
           <Slider style={styles.slider}
             minimumValue={12} maximumValue={50} step={1}
             value={detectThreshold} onValueChange={handleThresholdChange}
-            minimumTrackTintColor="#00E5FF" maximumTrackTintColor="#333"
-            thumbTintColor="#00E5FF" />
+            minimumTrackTintColor="#D4AF37" maximumTrackTintColor="#333"
+            thumbTintColor="#D4AF37" />
         </View>
 
         {/* How To Use */}
         <View style={styles.card}>
-          <Text style={styles.cardTitle}>How to Use</Text>
-          <Text style={styles.howToStep}>1. Grant "Draw over apps" permission above</Text>
-          <Text style={styles.howToStep}>2. Turn on the Aim Overlay</Text>
-          <Text style={styles.howToStep}>3. Enable Auto-Detect (one-time screen capture permission)</Text>
-          <Text style={styles.howToStep}>4. Open Carrom Pool — lines appear automatically</Text>
-          <Text style={styles.howToStep}>5. Gold line = best shot. Cyan = 2nd best, etc.</Text>
-          <Text style={styles.howToStep}>6. For AutoPlay: enable "AIMxASSIST" in Android</Text>
-          <Text style={styles.howToStep}>   Accessibility Settings, flip Auto Shoot ON, then</Text>
-          <Text style={styles.howToStep}>   switch to your carrom game — it fires by itself</Text>
+          <Text style={styles.cardTitle}>طريقة الاستخدام</Text>
+          <Text style={styles.howToStep}>1. امنح إذن الظهور فوق التطبيقات</Text>
+          <Text style={styles.howToStep}>2. شغّل واجهة التصويب</Text>
+          <Text style={styles.howToStep}>3. فعّل كشف القطع وامنح إذن تسجيل الشاشة</Text>
+          <Text style={styles.howToStep}>4. افتح لعبة الكيرم وستظهر المسارات تلقائياً</Text>
+          <Text style={styles.howToStep}>5. المسار الذهبي هو الأفضل، ثم بقية المسارات حسب الترتيب</Text>
+          <Text style={styles.howToStep}>6. للتسديد التلقائي: فعّل خدمة «القيادة» في إعدادات</Text>
+          <Text style={styles.howToStep}>   إمكانية الوصول، ثم شغّل خيار إطلاق تلقائي، وبعدها</Text>
+          <Text style={styles.howToStep}>   افتح لعبة الكيرم ليعمل التسديد عند استقرار اللوحة</Text>
           <Text style={styles.howToTip}>
-            AutoPlay waits for a stable board before firing — it will never
-            activate while you are on this app. Use "Shoot Best Shot Now"
-            for a single manual trigger anytime.
+            ينتظر التسديد التلقائي ثبات اللوحة قبل التنفيذ، ولا يعمل أثناء وجودك في هذه الشاشة.
+            استخدم «نفّذ أفضل ضربة الآن» لتنفيذ ضربة واحدة يدوياً.
           </Text>
         </View>
 
         <View style={styles.footer}>
           <Text style={styles.footerText}>
-            AIMxASSIST v8.1 • Ghost-Ball AI • Stable AutoPlay • Android 7+
+            القيادة v8.1 • Ghost-Ball AI • Stable التسديد التلقائي • Android 7+
           </Text>
         </View>
       </ScrollView>
@@ -424,14 +422,14 @@ function LegendDot({color, label}: {color: string; label: string}) {
 }
 
 const styles = StyleSheet.create({
-  root:          {flex: 1, backgroundColor: '#0D0D1A'},
+  root:          {flex: 1, backgroundColor: '#050505'},
   header:        {
     paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight ?? 24 : 44,
     paddingBottom: 16, paddingHorizontal: 20,
-    backgroundColor: '#13132A', borderBottomWidth: 1, borderBottomColor: '#222244',
+    backgroundColor: '#101010', borderBottomWidth: 1, borderBottomColor: '#3A2D08',
   },
   logo:          {color: '#FFD700', fontSize: 26, fontWeight: '900', letterSpacing: 1},
-  subtitle:      {color: '#8888BB', fontSize: 12, marginTop: 2},
+  subtitle:      {color: '#B89B45', fontSize: 12, marginTop: 2},
   scroll:        {flex: 1},
   scrollContent: {padding: 16, paddingBottom: 40},
   permBanner:    {
@@ -441,41 +439,41 @@ const styles = StyleSheet.create({
   permBannerText: {color: '#FFC', fontSize: 13},
   permBannerCta:  {color: '#FFD700', fontSize: 13, fontWeight: '700', marginTop: 4},
   card:           {
-    backgroundColor: '#16162E', borderRadius: 14, padding: 16,
-    marginBottom: 14, borderWidth: 1, borderColor: '#222244',
+    backgroundColor: '#111111', borderRadius: 14, padding: 16,
+    marginBottom: 14, borderWidth: 1, borderColor: '#3A2D08',
   },
-  cardTitle:     {color: '#FFFFFF', fontSize: 16, fontWeight: '700', marginBottom: 4},
-  cardSub:       {color: '#8888BB', fontSize: 12, marginBottom: 8},
+  cardTitle:     {color: '#FFD700', fontSize: 16, fontWeight: '700', marginBottom: 4},
+  cardSub:       {color: '#B89B45', fontSize: 12, marginBottom: 8},
   row:           {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between'},
   rowSpread:     {flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center'},
   shotGrid:      {flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8},
   shotBtn:       {
-    width: '47%', backgroundColor: '#1E1E3A', borderRadius: 10, padding: 12,
-    borderWidth: 1.5, borderColor: '#333355', alignItems: 'flex-start',
+    width: '47%', backgroundColor: '#1A1A1A', borderRadius: 10, padding: 12,
+    borderWidth: 1.5, borderColor: '#5A4710', alignItems: 'flex-start',
   },
-  shotBtnActive:  {borderColor: '#FFD700', backgroundColor: '#26260A'},
+  shotBtnActive:  {borderColor: '#FFD700', backgroundColor: '#241B00'},
   shotLabel:      {color: '#AAA', fontSize: 14, fontWeight: '700'},
   shotLabelActive:{color: '#FFD700'},
-  shotDesc:       {color: '#666688', fontSize: 10, marginTop: 3},
+  shotDesc:       {color: '#A58B42', fontSize: 10, marginTop: 3},
   legend:         {flexDirection: 'row', flexWrap: 'wrap', gap: 10, marginTop: 12},
   legendItem:     {flexDirection: 'row', alignItems: 'center'},
   legendSwatch:   {width: 12, height: 4, borderRadius: 2, marginRight: 6},
-  legendLabel:    {color: '#AAA', fontSize: 11},
+  legendLabel:    {color: '#B89B45', fontSize: 11},
   slider:         {width: '100%', height: 36},
-  sliderEndLabel: {color: '#666688', fontSize: 11},
+  sliderEndLabel: {color: '#A58B42', fontSize: 11},
   valueLabel:     {color: '#FFD700', fontSize: 16, fontWeight: '700'},
   shootNowBtn:    {
     marginTop: 12, paddingVertical: 12, borderRadius: 10,
-    backgroundColor: '#0A2A10', alignItems: 'center',
-    borderWidth: 1.5, borderColor: '#22C55E',
+    backgroundColor: '#151000', alignItems: 'center',
+    borderWidth: 1.5, borderColor: '#D4AF37',
   },
-  shootNowText:   {color: '#22C55E', fontSize: 15, fontWeight: '700'},
+  shootNowText:   {color: '#D4AF37', fontSize: 15, fontWeight: '700'},
   btnDisabled:    {opacity: 0.35},
-  howToStep:      {color: '#CCCCEE', fontSize: 13, marginBottom: 5, paddingLeft: 4},
+  howToStep:      {color: '#D4AF37', fontSize: 13, marginBottom: 5, paddingLeft: 4},
   howToTip:       {
     color: '#FFD700', fontSize: 12, marginTop: 8,
     backgroundColor: '#22220A', padding: 10, borderRadius: 8,
   },
   footer:         {alignItems: 'center', marginTop: 10},
-  footerText:     {color: '#444466', fontSize: 11},
+  footerText:     {color: '#8C742E', fontSize: 11},
 });

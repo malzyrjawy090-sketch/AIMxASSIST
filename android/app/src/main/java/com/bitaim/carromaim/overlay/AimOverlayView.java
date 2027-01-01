@@ -111,7 +111,7 @@ public class AimOverlayView extends View {
         ghostDotPaint    = makeStroke(0xCCFFFFFF, 2.0f*dp, 255);
 
         watermarkPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        watermarkPaint.setColor(0x44FFFFFF);
+        watermarkPaint.setColor(0x88FFD76A);
         watermarkPaint.setTextSize(9*dp);
         watermarkPaint.setTextAlign(Paint.Align.CENTER);
         watermarkPaint.setShadowLayer(dp, 0, 0, Color.BLACK);
@@ -243,7 +243,7 @@ public class AimOverlayView extends View {
 
         if (board!=null) {
             canvas.drawRect(board, hasLiveData?boardPaint:boardDemoPaint);
-            canvas.drawText("created by abraham / Xhay", board.centerX(), board.centerY(), watermarkPaint);
+            canvas.drawText("القيادة • تحليل مباشر", board.centerX(), board.centerY(), watermarkPaint);
         }
 
         float pocketR=(board!=null)?board.width()*0.032f:13*dp;

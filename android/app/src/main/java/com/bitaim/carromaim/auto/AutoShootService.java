@@ -58,8 +58,11 @@ public class AutoShootService extends AccessibilityService {
         float swipeDist = 120f + powerFrac * 240f;
 
         Path path = new Path();
+        // Carrom Pool-style controls: pull the striker backward, then release.
+        // The detected target is the forward shot direction, so the touch drag
+        // must travel in the opposite direction from the striker.
         path.moveTo(strikerX, strikerY);
-        path.lineTo(strikerX + nx * swipeDist, strikerY + ny * swipeDist);
+        path.lineTo(strikerX - nx * swipeDist, strikerY - ny * swipeDist);
 
         long durationMs = (long)(120 - powerFrac * 60); // 60–120 ms flick
 

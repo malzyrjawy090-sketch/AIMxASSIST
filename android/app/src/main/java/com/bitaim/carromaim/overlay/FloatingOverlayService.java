@@ -34,6 +34,7 @@ import androidx.core.app.NotificationCompat;
 import com.bitaim.carromaim.MainActivity;
 import com.bitaim.carromaim.R;
 import com.bitaim.carromaim.auto.AutoShootService;
+import com.bitaim.carromaim.capture.ScreenCaptureService;
 import com.bitaim.carromaim.cv.CarromAI;
 import com.bitaim.carromaim.cv.Coin;
 import com.bitaim.carromaim.cv.GameState;
@@ -54,7 +55,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public class FloatingOverlayService extends Service {
 
-    private static final String TAG        = "FloatingOverlayService";
+    private static final String TAG        = "AlQiyadaOverlay";
     private static final String CHANNEL_ID = "aimxassist_channel";
     private static final int    NOTIF_ID   = 1001;
 
@@ -127,59 +128,6 @@ public class FloatingOverlayService extends Service {
         windowManager = (WindowManager) getSystemService(WINDOW_SERVICE);
         setupAimOverlay();
         setupFloatingButton();
-        mainHandler.postDelayed(this::injectDemoState, 400);
-    }
-
-    // ── Demo state ────────────────────────────────────────────────────────────
-
-    private void injectDemoState() {
-        if (aimOverlayView == null) return;
-        DisplayMetrics dm = getResources().getDisplayMetrics();
-        int w = dm.widthPixels, h = dm.heightPixels;
-        GameState s = new GameState();
-
-        float uiTop = h * 0.14f, uiBot = h * 0.10f;
-        float usableH = h - uiTop - uiBot;
-        float side = w * 0.94f;
-        side = Math.min(side, usableH * 0.96f);
-        float cx = w / 2f, cy = uiTop + usableH * 0.50f;
-
-        s.board = new RectF(cx-side/2f, cy-side/2f, cx+side/2f, cy+side/2f);
-
-        float r = side * 0.022f;
-        float strikerY = s.board.top + side * 0.800f;
-        s.striker = new Coin(cx, strikerY, r * 1.28f, Coin.COLOR_STRIKER, true);
-
-        float[][] coins = {
-            {cx,              cy,              Coin.COLOR_RED},
-            {cx-side*.08f,    cy-side*.10f,    Coin.COLOR_WHITE},
-            {cx+side*.08f,    cy-side*.10f,    Coin.COLOR_WHITE},
-            {cx-side*.16f,    cy-side*.05f,    Coin.COLOR_WHITE},
-            {cx+side*.16f,    cy-side*.05f,    Coin.COLOR_WHITE},
-            {cx,              cy-side*.17f,    Coin.COLOR_WHITE},
-            {cx-side*.08f,    cy+side*.10f,    Coin.COLOR_WHITE},
-            {cx+side*.08f,    cy+side*.10f,    Coin.COLOR_WHITE},
-            {cx,              cy+side*.17f,    Coin.COLOR_WHITE},
-            {cx-side*.16f,    cy+side*.05f,    Coin.COLOR_WHITE},
-            {cx+side*.16f,    cy+side*.05f,    Coin.COLOR_BLACK},
-            {cx-side*.24f,    cy-side*.12f,    Coin.COLOR_BLACK},
-            {cx+side*.24f,    cy-side*.12f,    Coin.COLOR_BLACK},
-            {cx-side*.24f,    cy+side*.12f,    Coin.COLOR_BLACK},
-            {cx+side*.24f,    cy+side*.12f,    Coin.COLOR_BLACK},
-            {cx,              cy+side*.26f,    Coin.COLOR_BLACK},
-            {cx-side*.14f,    cy+side*.26f,    Coin.COLOR_BLACK},
-            {cx+side*.14f,    cy+side*.26f,    Coin.COLOR_BLACK},
-            {cx,              cy-side*.26f,    Coin.COLOR_BLACK},
-        };
-        for (float[] c : coins) s.coins.add(new Coin(c[0], c[1], r, (int)c[2], false));
-
-        float inset = side * 0.060f;
-        s.pockets.add(new PointF(s.board.left  + inset, s.board.top    + inset));
-        s.pockets.add(new PointF(s.board.right - inset, s.board.top    + inset));
-        s.pockets.add(new PointF(s.board.left  + inset, s.board.bottom - inset));
-        s.pockets.add(new PointF(s.board.right - inset, s.board.bottom - inset));
-
-        aimOverlayView.setDemoState(s);
     }
 
     // ── Floating button ───────────────────────────────────────────────────────
@@ -243,13 +191,13 @@ public class FloatingOverlayService extends Service {
         popupShowing = true;
         LinearLayout ll = new LinearLayout(this);
         ll.setOrientation(LinearLayout.VERTICAL);
-        ll.setBackgroundColor(0xF2111122);
+        ll.setBackgroundColor(0xF20A0906);
         ll.setAlpha(0f);
         int pad = (int)(13*dp);
         ll.setPadding(pad, pad, pad, pad);
 
         TextView title = new TextView(this);
-        title.setText("AIMxASSIST v8.4");
+        title.setText("القيادة • المساعد الذكي");
         title.setTypeface(Typeface.DEFAULT_BOLD);
         title.setTextColor(Color.parseColor("#FFD700"));
         title.setTextSize(14);
@@ -257,19 +205,19 @@ public class FloatingOverlayService extends Service {
         title.setPadding(0, 0, 0, (int)(6*dp));
         ll.addView(title);
 
-        addPopupBtn(ll, pad, overlayVisible ? "Lines OFF" : "Lines ON",
-                overlayVisible ? 0xFFFF5555 : 0xFF22DD55,
+        addPopupBtn(ll, pad, overlayVisible ? "إخفاء مسار التسديد" : "إظهار مسار التسديد",
+                0xFFD4AF37,
                 v -> { toggleAimOverlay(); dismissPopup(); });
 
         addPopupBtn(ll, pad,
-                autoPlayEnabled ? "AutoPlay OFF" : (AutoShootService.isReady() ? "AutoPlay ON" : "Need Accessibility"),
-                autoPlayEnabled ? 0xFFFF5555 : 0xFF6699FF,
+                autoPlayEnabled ? "إيقاف اللعب التلقائي" : (AutoShootService.isReady() && ScreenCaptureService.INSTANCE != null ? "تشغيل اللعب التلقائي" : "فعّل التحليل وإمكانية الوصول أولاً"),
+                0xFFD4AF37,
                 v -> { toggleAutoPlayFromPopup(); dismissPopup(); });
 
         if (autoPlayEnabled) {
             TextView hint = new TextView(this);
-            hint.setText("Physics AI active\nFires on stable board");
-            hint.setTextColor(0xFF22DD55);
+            hint.setText("التحليل الذكي يعمل\nينتظر استقرار لوحة اللعب");
+            hint.setTextColor(0xFFD4AF37);
             hint.setTextSize(11);
             hint.setGravity(Gravity.CENTER_HORIZONTAL);
             hint.setPadding(0, (int)(5*dp), 0, 0);
@@ -345,7 +293,7 @@ public class FloatingOverlayService extends Service {
     public void setAutoPlayDelay(int ms)        { autoPlayDelayMs = Math.max(500, ms); }
 
     public void onDetectedState(GameState s) {
-        if (s == null) return;
+        if (s == null || !s.isValid() || s.coins == null || s.coins.isEmpty()) return;
         if (aimOverlayView != null) {
             aimOverlayView.setDetectedState(s);
             if (!overlayVisible) { overlayVisible=true; aimOverlayView.setVisibility(View.VISIBLE); }
@@ -376,7 +324,6 @@ public class FloatingOverlayService extends Service {
         overlayVisible = !overlayVisible;
         if (aimOverlayView != null) {
             aimOverlayView.setVisibility(overlayVisible?View.VISIBLE:View.GONE);
-            if (overlayVisible) injectDemoState();
         }
     }
 
@@ -439,7 +386,10 @@ public class FloatingOverlayService extends Service {
     }
 
     private void toggleAutoPlayFromPopup() {
-        if (!AutoShootService.isReady()) { Log.w(TAG,"Accessibility not ready"); return; }
+        if (!AutoShootService.isReady() || ScreenCaptureService.INSTANCE == null) {
+            Log.w(TAG, "Autoplay requires live screen capture and accessibility");
+            return;
+        }
         setAutoPlay(!autoPlayEnabled);
     }
 
@@ -453,8 +403,8 @@ public class FloatingOverlayService extends Service {
 
     private void createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "AIMxASSIST v8.4 Running", NotificationManager.IMPORTANCE_LOW);
-            ch.setDescription("Aim assist overlay active — physics AI ready");
+            NotificationChannel ch = new NotificationChannel(CHANNEL_ID, "القيادة • المساعد الذكي", NotificationManager.IMPORTANCE_LOW);
+            ch.setDescription("نافذة المساعدة العائمة قيد التشغيل");
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
         }
@@ -467,11 +417,11 @@ public class FloatingOverlayService extends Service {
         Intent openIntent = new Intent(this, MainActivity.class);
         PendingIntent openPi = PendingIntent.getActivity(this, 1, openIntent, piFlags);
         return new NotificationCompat.Builder(this, CHANNEL_ID)
-                .setContentTitle("AIMxASSIST v8.4 — Physics AI Active")
-                .setContentText("Ghost-ball + sub-pixel physics autoplay ready")
+                .setContentTitle("القيادة — المساعد الذكي")
+                .setContentText("مساعد الكيرم يعمل في الخلفية")
                 .setSmallIcon(R.mipmap.ic_launcher)
                 .setContentIntent(openPi)
-                .addAction(0, "Stop", stopPi)
+                .addAction(0, "إيقاف", stopPi)
                 .setOngoing(true)
                 .setPriority(NotificationCompat.PRIORITY_LOW)
                 .build();
