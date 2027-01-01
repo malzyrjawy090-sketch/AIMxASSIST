@@ -130,13 +130,13 @@ public class BoardDetector {
         Coin striker = null;
         for (Coin c : scaled) {
             if (c.color != PX_BLUE) continue;
-            if (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY) continue;
+            if (!"auto".equals(playerSide) && (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY)) continue;
             if (striker == null || c.radius > striker.radius) striker = c;
         }
         if (striker == null) {
             for (Coin c : scaled) {
                 if (c.color != Coin.COLOR_WHITE) continue;
-                if (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY) continue;
+                if (!"auto".equals(playerSide) && (topPlayer ? c.pos.y > strikerThreshY : c.pos.y < strikerThreshY)) continue;
                 if (Math.abs(c.pos.x - boardCX) > strikerZoneW) continue;
                 if (striker == null || c.radius > striker.radius) striker = c;
             }
