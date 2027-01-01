@@ -72,6 +72,9 @@ public class ScreenCaptureService extends Service {
         super.onCreate();
         INSTANCE = this;
         detector = new BoardDetector(getApplicationContext());
+        String savedSide = getSharedPreferences("al_qiyada_settings", MODE_PRIVATE)
+                .getString("player_side", "auto");
+        detector.setPlayerSide(savedSide);
         createChannel();
         Notification notif = buildNotification();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
