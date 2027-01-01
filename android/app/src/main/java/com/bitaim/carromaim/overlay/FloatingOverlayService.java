@@ -9,6 +9,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.content.pm.ServiceInfo;
 import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.PixelFormat;
 import android.graphics.PointF;
 import android.graphics.RectF;
@@ -26,6 +27,8 @@ import android.view.View;
 import android.view.WindowManager;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Toast;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -186,66 +189,207 @@ public class FloatingOverlayService extends Service {
 
     // ── Toggle popup ──────────────────────────────────────────────────────────
 
+    private int gold() { return Color.rgb(224, 177, 58); }
+    private int black() { return Color.rgb(8, 7, 5); }
+
+    private GradientDrawable goldPanel(int fill, int stroke, int radiusDp) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(fill);
+        d.setCornerRadius(radiusDp * dp);
+        d.setStroke(Math.max(1, (int)(2 * dp)), stroke);
+        return d;
+    }
+
+    private TextView menuText(String text, int size, boolean bold) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextColor(0xFFFFE7A0);
+        t.setTextSize(size);
+        t.setGravity(Gravity.CENTER);
+        if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
+        t.setPadding((int)(8*dp),(int)(8*dp),(int)(8*dp),(int)(8*dp));
+        return t;
+    }
+
+    private TextView menuButton(LinearLayout parent, String text, View.OnClickListener click) {
+        TextView b = menuText(text, 14, true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int)(49*dp));
+        lp.setMargins(0, (int)(5*dp), 0, (int)(5*dp));
+        b.setBackground(goldPanel(0xFF100D07, gold(), 13));
+        b.setOnClickListener(click);
+        parent.addView(b, lp);
+        return b;
+    }
+
+    private void menuSection(LinearLayout parent, String text) {
+        TextView t = menuText(text, 14, true);
+        t.setTextColor(gold());
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, (int)(38*dp));
+        lp.topMargin = (int)(5*dp);
+        parent.addView(t, lp);
+    }
+
     private void showTogglePopup() {
         if (popupShowing) return;
         popupShowing = true;
-        LinearLayout ll = new LinearLayout(this);
-        ll.setOrientation(LinearLayout.VERTICAL);
-        ll.setBackgroundColor(0xF20A0906);
-        ll.setAlpha(0f);
-        int pad = (int)(13*dp);
-        ll.setPadding(pad, pad, pad, pad);
 
-        TextView title = new TextView(this);
-        title.setText("القيادة • المساعد الذكي");
-        title.setTypeface(Typeface.DEFAULT_BOLD);
-        title.setTextColor(Color.parseColor("#FFD700"));
-        title.setTextSize(14);
-        title.setGravity(Gravity.CENTER_HORIZONTAL);
-        title.setPadding(0, 0, 0, (int)(6*dp));
-        ll.addView(title);
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.HORIZONTAL);
+        root.setPadding((int)(5*dp),(int)(18*dp),(int)(5*dp),(int)(18*dp));
+        root.setBackgroundColor(0xEE030302);
 
-        addPopupBtn(ll, pad, overlayVisible ? "إخفاء مسار التسديد" : "إظهار مسار التسديد",
-                0xFFD4AF37,
-                v -> { toggleAimOverlay(); dismissPopup(); });
-
-        addPopupBtn(ll, pad,
-                autoPlayEnabled ? "إيقاف اللعب التلقائي" : (AutoShootService.isReady() && ScreenCaptureService.INSTANCE != null ? "تشغيل اللعب التلقائي" : "فعّل التحليل وإمكانية الوصول أولاً"),
-                0xFFD4AF37,
-                v -> { toggleAutoPlayFromPopup(); dismissPopup(); });
-
-        if (autoPlayEnabled) {
-            TextView hint = new TextView(this);
-            hint.setText("التحليل الذكي يعمل\nينتظر استقرار لوحة اللعب");
-            hint.setTextColor(0xFFD4AF37);
-            hint.setTextSize(11);
-            hint.setGravity(Gravity.CENTER_HORIZONTAL);
-            hint.setPadding(0, (int)(5*dp), 0, 0);
-            ll.addView(hint);
+        LinearLayout sidebar = new LinearLayout(this);
+        sidebar.setOrientation(LinearLayout.VERTICAL);
+        sidebar.setPadding((int)(3*dp),(int)(8*dp),(int)(3*dp),(int)(8*dp));
+        sidebar.setBackground(goldPanel(0xFF090806, 0xFF9D7622, 12));
+        String[] nav = {"♛\\nالرئيسية","▥\\nالإحصائيات","★\\nالمميزات","◇\\nالاشتراكات","⬟\\nالأمان","☏\\nالدعم"};
+        for (String item : nav) {
+            TextView n = menuText(item, 11, true);
+            n.setTextColor(gold());
+            LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(
+                    (int)(66*dp), (int)(65*dp));
+            nl.setMargins(0,(int)(3*dp),0,(int)(3*dp));
+            n.setBackground(goldPanel(0xFF151006, 0xFF8A651D, 10));
+            sidebar.addView(n,nl);
         }
+        root.addView(sidebar,new LinearLayout.LayoutParams((int)(70*dp),LinearLayout.LayoutParams.MATCH_PARENT));
 
-        popupView = ll;
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(false);
+        LinearLayout panel = new LinearLayout(this);
+        panel.setOrientation(LinearLayout.VERTICAL);
+        panel.setPadding((int)(10*dp),(int)(8*dp),(int)(10*dp),(int)(12*dp));
+        panel.setBackground(goldPanel(0xF5090805, 0xFFE0B13A, 18));
+
+        LinearLayout header = new LinearLayout(this);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setOrientation(LinearLayout.HORIZONTAL);
+        TextView brand = menuText("♛  القيادة\\nمساعد الكيرم الذكي",20,true);
+        brand.setGravity(Gravity.CENTER);
+        header.addView(brand,new LinearLayout.LayoutParams(0,(int)(76*dp),1));
+        TextView close = menuText("✕",25,true);
+        close.setTextColor(gold());
+        close.setBackground(goldPanel(0xFF171006,gold(),12));
+        header.addView(close,new LinearLayout.LayoutParams((int)(48*dp),(int)(48*dp)));
+        close.setOnClickListener(v -> dismissPopup());
+        panel.addView(header);
+
+        TextView account = menuText("♛  حساب القيادة: 2989177177",13,true);
+        account.setBackground(goldPanel(0xFF100D07,0xFF9C7626,20));
+        panel.addView(account,new LinearLayout.LayoutParams(-1,(int)(42*dp)));
+
+        TextView counts = menuText("القطع المتبقية: يتم تحديثها عند اكتشاف اللوحة",12,false);
+        panel.addView(counts);
+        TextView status = menuText(ScreenCaptureService.INSTANCE == null
+                ? "مشاركة الشاشة متوقفة — اضغط لتشغيل التحليل"
+                : "تحليل الشاشة يعمل",12,true);
+        status.setTextColor(ScreenCaptureService.INSTANCE == null ? 0xFFFFC45C : 0xFF7EDB8A);
+        panel.addView(status);
+
+        menuButton(panel,"▶  تشغيل التحليل",v -> {
+            try {
+                Intent i = new Intent(this, com.bitaim.carromaim.capture.MediaProjectionRequestActivity.class);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+                dismissPopup();
+            } catch (Exception e) {
+                Toast.makeText(this,"تعذر فتح إذن تحليل الشاشة",Toast.LENGTH_LONG).show();
+            }
+        });
+        menuButton(panel,"◎  تحديد التصويب: " + (overlayVisible ? "يعمل" : "متوقف"),v -> {
+            toggleAimOverlay();
+            dismissPopup();
+        });
+        TextView auto = menuButton(panel,(autoPlayEnabled ? "⏻  إيقاف" : "⟳  تشغيل") + " اللعب التلقائي" +
+                (autoPlayEnabled ? "  • يعمل" : "  • متوقف"),v -> {
+            if (!AutoShootService.isReady() || ScreenCaptureService.INSTANCE == null) {
+                Toast.makeText(this,"فعّل تحليل الشاشة وإمكانية الوصول أولاً",Toast.LENGTH_LONG).show();
+                return;
+            }
+            setAutoPlay(!autoPlayEnabled);
+            dismissPopup();
+        });
+        if (autoPlayEnabled) auto.setTextColor(0xFF8FE6A0);
+        menuButton(panel,"◉  إظهار / إخفاء المسار المتوقع",v -> {
+            toggleAimOverlay();
+            dismissPopup();
+        });
+
+        menuSection(panel,"موقع اللاعب (أنت)");
+        LinearLayout positions = new LinearLayout(this);
+        positions.setOrientation(LinearLayout.HORIZONTAL);
+        String[] pos = {"تلقائي","بالأسفل","بالأعلى"};
+        for (String p : pos) {
+            TextView b = menuText(p,12,true);
+            b.setBackground(goldPanel(0xFF151006,0xFFB58A2C,18));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0,(int)(43*dp),1);
+            bp.setMargins((int)(2*dp),0,(int)(2*dp),0);
+            positions.addView(b,bp);
+            b.setOnClickListener(v -> {
+                setShotMode(p.equals("بالأسفل") ? "bottom" : p.equals("بالأعلى") ? "top" : "auto");
+                Toast.makeText(this,"تم اختيار موقع اللاعب: "+p,Toast.LENGTH_SHORT).show();
+            });
+        }
+        panel.addView(positions);
+
+        menuSection(panel,"لون قطعتك");
+        LinearLayout colors = new LinearLayout(this);
+        colors.setOrientation(LinearLayout.HORIZONTAL);
+        String[] choices = {"تلقائي","أبيض","أسود"};
+        for (String choice : choices) {
+            TextView b = menuText(choice,12,true);
+            b.setBackground(goldPanel(0xFF151006,0xFFB58A2C,18));
+            LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(0,(int)(48*dp),1);
+            bp.setMargins((int)(2*dp),0,(int)(2*dp),0);
+            colors.addView(b,bp);
+            b.setOnClickListener(v -> {
+                setShotMode(choice.equals("أبيض") ? "white" : choice.equals("أسود") ? "black" : "auto");
+                Toast.makeText(this,"اختيار لون القطع: "+choice,Toast.LENGTH_SHORT).show();
+            });
+        }
+        panel.addView(colors);
+
+        menuButton(panel,"●  تسجيل الشاشة فيديو",v ->
+                Toast.makeText(this,"تسجيل الفيديو يحتاج تفعيل خدمة تسجيل الشاشة",Toast.LENGTH_LONG).show());
+        menuButton(panel,overlayVisible ? "◉  إخفاء الأيقونة / المسار" : "◉  إظهار الأيقونة / المسار",v -> {
+            toggleAimOverlay();
+            dismissPopup();
+        });
+        menuButton(panel,"⏻  فتح واجهة القيادة",v -> {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            startActivity(i);
+            dismissPopup();
+        });
+
+        menuSection(panel,"حالة الصلاحيات الرسمية");
+        TextView permissions = menuText(
+                (Settings.canDrawOverlays(this) ? "✓ الظهور فوق التطبيقات الأخرى" : "✕ إذن الظهور فوق التطبيقات غير مفعّل")
+                + "\\n" + (AutoShootService.isReady() ? "✓ إمكانية الوصول مفعّلة" : "✕ إمكانية الوصول غير مفعّلة")
+                + "\\n" + (ScreenCaptureService.INSTANCE != null ? "✓ تحليل الشاشة يعمل" : "✕ تحليل الشاشة متوقف"),12,true);
+        permissions.setBackground(goldPanel(0xFF100D07,0xFF9C7626,14));
+        panel.addView(permissions,new LinearLayout.LayoutParams(-1,(int)(88*dp)));
+
+        scroll.addView(panel);
+        root.addView(scroll,new LinearLayout.LayoutParams(0,LinearLayout.LayoutParams.MATCH_PARENT,1));
+
+        popupView = root;
         popupParams = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
+                WindowManager.LayoutParams.MATCH_PARENT,
                 overlayType(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH,
                 PixelFormat.TRANSLUCENT);
-        popupParams.gravity = Gravity.TOP | Gravity.START;
-        popupParams.x = floatingBtnParams.x + (int)(60*dp);
-        popupParams.y = floatingBtnParams.y;
-        popupView.setOnTouchListener((v, e) -> { if(e.getAction()==MotionEvent.ACTION_OUTSIDE)dismissPopup(); return false; });
-        windowManager.addView(popupView, popupParams);
-        ll.animate().alpha(1f).setDuration(180).start();
-        mainHandler.postDelayed(dismissPopupRunnable, 6000);
-    }
-
-    private void addPopupBtn(LinearLayout parent, int pad, String text, int color, View.OnClickListener click) {
-        TextView tv = new TextView(this);
-        tv.setText(text); tv.setTextColor(color); tv.setTextSize(15);
-        tv.setTypeface(Typeface.DEFAULT_BOLD); tv.setGravity(Gravity.CENTER_HORIZONTAL);
-        tv.setPadding(pad*2, pad, pad*2, pad); tv.setOnClickListener(click);
-        parent.addView(tv);
+        popupParams.gravity = Gravity.CENTER;
+        root.setOnTouchListener((v,e) -> {
+            if (e.getAction()==MotionEvent.ACTION_OUTSIDE) { dismissPopup(); return true; }
+            return true;
+        });
+        windowManager.addView(popupView,popupParams);
+        root.setAlpha(0f);
+        root.animate().alpha(1f).setDuration(180).start();
     }
 
     private void dismissPopup() {
